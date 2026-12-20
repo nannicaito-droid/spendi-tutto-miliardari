@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spendi Tutto! La sfida dei miliardari</title>
+<meta name="claude:search" content="Gioco arcade nel browser in cui scegli un super-ricco (dal meno al più ricco, 20 livelli, boss finale) e devi spendere il suo intero patrimonio in 5 minuti comprando ville, yacht, jet, aziende e stranezze, prima che scada il tempo. Stile animato e giocoso con timer, barra di spesa, effetti e un resoconto finale con tutti gli acquisti. Somiglia a un clicker/gestionale comico sullo spreco del denaro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* tokens — tema unico (neon notte/casinò), nessuna variante chiara */
+    --bg: #0a0d1c;
+    --bg-soft: #11152b;
+    --card: #181d3c;
+    --card-hi: #212752;
+    --line: #2b3161;
+    --text: #eef1fc;
+    --text-dim: #9aa3c9;
+    --gold: #ffcf4d;
+    --gold-ink: #3a2a05;
+    --green: #35e0a1;
+    --red: #ff5d73;
+    --purple: #9b7dff;
+    --font-display: 'Baloo 2', system-ui, sans-serif;
+    --font-body: 'Manrope', system-ui, sans-serif;
+    /* layout: shell fisso a pieno schermo, schermate impilate, una card centrale con header fisso + griglia scrollabile */
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #1c2456 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #3a1f4d 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    font-variant-numeric: tabular-nums;
+    overflow:hidden;
+  }
+  h1,h2,h3,.display{font-family:var(--font-display);}
+  button{font-family:inherit;cursor:pointer;border:none;}
+  button:disabled{cursor:not-allowed;}
+  button:focus-visible, [tabindex]:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:var(--line); border-radius:6px;}
+
+  .app{position:relative; height:100%; width:100%;}
+  .screen{
+    position:absolute; inset:0; display:none; flex-direction:column;
+    height:100%; padding:20px clamp(16px,4vw,40px);
+    animation: fadeIn .35s ease;
+  }
+  .screen.active{display:flex;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:translateY(0)}}
+
+  .center-wrap{margin:auto; width:100%; max-width:720px; text-align:center;}
+
+  /* ---------- INTRO ---------- */
+  #screen-intro .eyebrow{color:var(--gold); letter-spacing:.14em; text-transform:uppercase; font-weight:700; font-size:.8rem;}
+  #screen-intro h1{font-size:clamp(2.1rem,6vw,3.4rem); margin:10px 0 6px; line-height:1.05;
+    background:linear-gradient(90deg,var(--gold),#ffe9a8 45%,var(--gold));
+    -webkit-background-clip:text; background-clip:text; color:transparent;}
+  #screen-intro .sub{color:var(--text-dim); font-size:1.05rem; max-width:560px; margin:0 auto 22px;}
+  .rules-card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px 22px; text-align:left; margin:0 auto 22px; max-width:560px;
+  }
+  .rules-card .rule{display:flex; gap:12px; align-items:flex-start; padding:9px 0;}
+  .rules-card .rule + .rule{border-top:1px dashed var(--line);}
+  .rules-card .ico{font-size:1.3rem; width:28px; text-align:center; flex:none;}
+  .rules-card b{color:var(--gold);}
+  .disclaimer{color:var(--text-dim); font-size:.78rem; max-width:560px; margin:0 auto 24px; line-height:1.5;}
+  .btn-primary{
+    background:linear-gradient(180deg,#ffdc73,var(--gold)); color:var(--gold-ink);
+    font-family:var(--font-display); font-weight:700; font-size:1.15rem;
+    padding:15px 34px; border-radius:999px; box-shadow:0 10px 0 #9a7a12, 0 14px 24px rgba(0,0,0,.35);
+    transition: transform .08s ease;
+  }
+  .btn-primary:active{transform:translateY(6px); box-shadow:0 4px 0 #9a7a12, 0 6px 14px rgba(0,0,0,.3);}
+  .btn-secondary{
+    background:var(--card-hi); color:var(--text); border:1px solid var(--line);
+    font-weight:700; padding:13px 28px; border-radius:999px; font-size:1rem;
+  }
+  .btn-secondary:hover{border-color:var(--gold);}
+  .btn-ghost{background:transparent; color:var(--text-dim); font-weight:700; padding:10px 18px; border-radius:999px;}
+  .btn-ghost:hover{color:var(--text);}
+
+  /* progress dots across top during the run */
+  .level-trail{display:flex; gap:5px; justify-content:center; margin:18px 0 6px; flex-wrap:wrap; max-width:620px;}
+  .level-trail .dot{width:9px; height:9px; border-radius:50%; background:var(--line);}
+  .level-trail .dot.done{background:var(--green);}
+  .level-trail .dot.boss{width:13px; height:13px; background:var(--purple);}
+
+  /* ---------- LEVEL INTRO ---------- */
+  #screen-levelintro .tag{color:var(--text-dim); font-weight:700; letter-spacing:.1em; text-transform:uppercase; font-size:.78rem;}
+  .big-avatar{
+    width:128px; height:128px; border-radius:50%; margin:14px auto 10px; display:flex; align-items:center; justify-content:center;
+    font-size:3.4rem; border:3px solid var(--line); position:relative;
+    box-shadow:0 0 0 8px rgba(255,255,255,.02);
+  }
+  .big-avatar.boss{width:160px;height:160px;font-size:4.4rem; border-color:var(--gold); box-shadow:0 0 40px rgba(255,207,77,.35), 0 0 0 8px rgba(255,207,77,.05);}
+  #screen-levelintro h2{font-size:clamp(1.6rem,5vw,2.3rem); margin:4px 0 2px;}
+  #screen-levelintro .biz{color:var(--text-dim); margin-bottom:14px; font-weight:600;}
+  .worth-pill{
+    display:inline-flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--line);
+    padding:10px 22px; border-radius:999px; font-family:var(--font-display); font-weight:700; font-size:1.5rem; color:var(--green);
+    margin-bottom:16px;
+  }
+  .quip{color:var(--text-dim); font-style:italic; max-width:480px; margin:0 auto 22px; font-size:.95rem;}
+  .boss-banner{
+    font-family:var(--font-display); font-weight:800; letter-spacing:.08em; color:var(--bg);
+    background:linear-gradient(90deg,var(--gold),#ff9d5c); display:inline-block; padding:5px 18px; border-radius:999px;
+    margin-bottom:10px; font-size:.85rem; animation:pulseBoss 1.4s ease-in-out infinite;
+  }
+  @keyframes pulseBoss{0%,100%{transform:scale(1)} 50%{transform:scale(1.05)}}
+
+  /* ---------- GAME SCREEN ---------- */
+  #screen-game{padding:14px clamp(12px,3vw,28px); gap:12px;}
+  .game-head{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .mini-avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;border:2px solid var(--line); flex:none;}
+  .game-head .who{flex:none;}
+  .game-head .who .name{font-weight:800; font-size:1.05rem;}
+  .game-head .who .lvl{color:var(--text-dim); font-size:.75rem; font-weight:700;}
+  .timer{
+    margin-left:auto; font-family:var(--font-display); font-weight:700; font-size:1.6rem;
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:6px 16px;
+    min-width:96px; text-align:center;
+  }
+  .timer.low{color:var(--red); border-color:var(--red); animation:tick .5s ease-in-out infinite;}
+  @keyframes tick{0%,100%{transform:scale(1)} 50%{transform:scale(1.08)}}
+
+  .spend-bar-wrap{display:flex; flex-direction:column; gap:6px;}
+  .spend-row{display:flex; justify-content:space-between; font-size:.82rem; color:var(--text-dim); font-weight:700;}
+  .spend-row .rem{color:var(--text); font-size:.95rem;}
+  .spend-row .rem .num{color:var(--green);}
+  .bar-track{height:16px; border-radius:999px; background:var(--card); border:1px solid var(--line); overflow:hidden; position:relative;}
+  .bar-fill{height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,var(--purple),var(--gold)); transition:width .35s ease;}
+
+  .donate-row{display:flex; justify-content:flex-end;}
+  .btn-donate{
+    background:var(--card); border:1px dashed var(--line); color:var(--text-dim); font-weight:700;
+    padding:8px 16px; border-radius:999px; font-size:.82rem; transition:all .15s ease;
+  }
+  .btn-donate.enabled{color:var(--bg); background:var(--green); border-color:var(--green); animation:glow 1.2s ease-in-out infinite;}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(53,224,161,.5)} 50%{box-shadow:0 0 0 7px rgba(53,224,161,0)}}
+
+  .cats{display:flex; gap:8px; overflow-x:auto; padding-bottom:2px;}
+  .cat-btn{
+    flex:none; background:var(--card); border:1px solid var(--line); color:var(--text-dim);
+    padding:7px 14px; border-radius:999px; font-weight:700; font-size:.82rem; white-space:nowrap;
+  }
+  .cat-btn.active{background:var(--gold); color:var(--gold-ink); border-color:var(--gold);}
+
+  .game-body{display:flex; gap:14px; flex:1; min-height:0;}
+  .shop{flex:1 1 68%; overflow-y:auto; padding-right:4px;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px;}
+  .item-card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 10px;
+    display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; position:relative;
+    transition:transform .08s ease, border-color .15s ease;
+  }
+  .item-card .emo{font-size:1.9rem;}
+  .item-card .nm{font-weight:700; font-size:.82rem; line-height:1.2; min-height:2.1em;}
+  .item-card .pr{color:var(--green); font-weight:800; font-size:.92rem;}
+  .item-card .stock{color:var(--text-dim); font-size:.7rem;}
+  .item-card .owned{position:absolute; top:6px; right:8px; background:var(--purple); color:#fff; font-size:.68rem; font-weight:800; padding:1px 7px; border-radius:999px;}
+  .buy-btn{
+    margin-top:4px; width:100%; background:var(--gold); color:var(--gold-ink); font-weight:800;
+    padding:7px 0; border-radius:10px; font-size:.82rem;
+  }
+  .buy-btn:disabled{background:var(--line); color:var(--text-dim);}
+  .item-card.pulse{animation:buyPulse .3s ease;}
+  @keyframes buyPulse{0%{transform:scale(1)} 40%{transform:scale(1.07); border-color:var(--green)} 100%{transform:scale(1)}}
+  .item-card.soldout{opacity:.45;}
+
+  .feed{
+    flex:1 1 32%; max-width:260px; background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:10px 12px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;
+  }
+  .feed h3{margin:0 0 2px; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--text-dim);}
+  .feed-item{display:flex; align-items:center; gap:8px; font-size:.82rem; background:var(--bg-soft); border-radius:8px; padding:5px 8px; animation:slideIn .25s ease;}
+  @keyframes slideIn{from{opacity:0; transform:translateX(10px)} to{opacity:1; transform:translateX(0)}}
+  .feed-item .fe{font-size:1.1rem;}
+  .feed-item .fn{flex:1; font-weight:700;}
+  .feed-item .fp{color:var(--green); font-weight:800; font-size:.76rem;}
+  .feed-empty{color:var(--text-dim); font-size:.8rem; font-style:italic;}
+
+  .floaters{position:fixed; inset:0; pointer-events:none; z-index:40;}
+  .floater{position:absolute; font-family:var(--font-display); font-weight:800; color:var(--green); font-size:1.1rem; animation:floatUp 1s ease-out forwards;}
+  @keyframes floatUp{0%{opacity:1; transform:translateY(0)} 100%{opacity:0; transform:translateY(-60px)}}
+
+  /* ---------- LEVEL RESULT ---------- */
+  #screen-levelresult .result-badge{font-size:3.4rem;}
+  #screen-levelresult h2{font-size:clamp(1.8rem,5vw,2.6rem); margin:6px 0 4px;}
+  #screen-levelresult.fail h2{color:var(--red);}
+  #screen-levelresult.success h2{color:var(--green);}
+  .stars{font-size:1.5rem; letter-spacing:4px; margin-bottom:10px;}
+  .recap-card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 18px; max-width:560px; margin:0 auto 18px; text-align:left; max-height:34vh; overflow-y:auto;}
+  .recap-line{display:flex; justify-content:space-between; padding:5px 0; font-size:.9rem; border-bottom:1px dashed var(--line);}
+  .recap-line:last-child{border-bottom:none;}
+  .recap-total{display:flex; justify-content:space-between; font-weight:800; padding-top:8px; font-size:1rem;}
+
+  /* ---------- FINAL REPORT ---------- */
+  #screen-final{overflow-y:auto;}
+  #screen-final .center-wrap{max-width:780px;}
+  .final-hero{font-size:3.6rem; margin-bottom:4px;}
+  .final-total{font-family:var(--font-display); font-size:clamp(2rem,6vw,3rem); color:var(--gold); margin:4px 0;}
+  .cat-chart{display:flex; flex-direction:column; gap:8px; max-width:560px; margin:18px auto; text-align:left;}
+  .cat-row{display:flex; align-items:center; gap:10px; font-size:.85rem;}
+  .cat-row .cl{width:110px; flex:none; font-weight:700; color:var(--text-dim);}
+  .cat-row .ctrack{flex:1; height:12px; background:var(--card); border-radius:999px; overflow:hidden;}
+  .cat-row .cfill{height:100%; border-radius:999px; background:linear-gradient(90deg,var(--purple),var(--gold));}
+  .cat-row .cv{width:84px; flex:none; text-align:right; font-weight:800; color:var(--green);}
+  .funfacts{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; max-width:700px; margin:18px auto;}
+  .funfact{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; text-align:left;}
+  .funfact .fv{font-family:var(--font-display); font-size:1.3rem; color:var(--gold);}
+  .funfact .fl{color:var(--text-dim); font-size:.78rem; margin-top:2px;}
+  .level-list{max-width:620px; margin:14px auto 6px; text-align:left; display:flex; flex-direction:column; gap:5px;}
+  .ll-row{display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:6px 12px; font-size:.82rem;}
+  .ll-row .lle{font-size:1.1rem;}
+  .ll-row .lln{flex:1; font-weight:700;}
+  .ll-row .lls{font-weight:800;}
+
+  .screen-shake{animation:shake .4s ease;}
+  @keyframes shake{10%,90%{transform:translateX(-2px)} 20%,80%{transform:translateX(4px)} 30%,50%,70%{transform:translateX(-8px)} 40%,60%{transform:translateX(8px)}}
+  .flash-fail{animation:flashRed .5s ease;}
+  @keyframes flashRed{0%{background:rgba(255,93,115,.25)} 100%{background:transparent}}
+  .flash-win{animation:flashGold .6s ease;}
+  @keyframes flashGold{0%{background:rgba(255,207,77,.22)} 100%{background:transparent}}
+
+  canvas#confetti{position:fixed; inset:0; pointer-events:none; z-index:50;}
+
+  @media (max-width:640px){
+    .game-body{flex-direction:column;}
+    .feed{max-width:none; max-height:120px;}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- INTRO -->
+  <section class="screen active" id="screen-intro">
+    <div class="center-wrap">
+      <div class="eyebrow">Un gioco di spreco estremo</div>
+      <h1>Spendi Tutto! 💸</h1>
+      <p class="sub">La sfida dei miliardari — incarna 20 tra le persone più ricche del pianeta e prova a far sparire il loro intero patrimonio prima che scada il tempo.</p>
+      <div class="rules-card">
+        <div class="rule"><div class="ico">⏱️</div><div><b>Hai 5 minuti a livello.</b> Se il tempo scade e non hai speso tutto, non ottieni nulla: il livello va rifatto.</div></div>
+        <div class="rule"><div class="ico">📈</div><div><b>20 livelli, dal più facile al più difficile.</b> Si parte dal meno ricco e si arriva al patrimonio più grande del mondo: il boss finale.</div></div>
+        <div class="rule"><div class="ico">🛍️</div><div><b>Compra di tutto:</b> ville, yacht, jet, isole, opere d'arte, interi hotel, quote di aziende e qualche stranezza — ma ogni oggetto ha una disponibilità limitata.</div></div>
+        <div class="rule"><div class="ico">🪙</div><div><b>Spiccioli di fine livello:</b> quando resta solo una piccola parte del patrimonio (il 5% o meno), puoi donarla in beneficenza per chiudere il conto.</div></div>
+      </div>
+      <button class="btn-primary" id="btn-start">Inizia la sfida</button>
+      <p class="disclaimer">Patrimoni, prezzi e disponibilità sono cifre arrotondate e semplificate a scopo ludico: non rappresentano dati finanziari reali o aggiornati in tempo reale.</p>
+    </div>
+  </section>
+
+  <!-- LEVEL INTRO -->
+  <section class="screen" id="screen-levelintro">
+    <div class="center-wrap">
+      <div class="level-trail" id="level-trail"></div>
+      <div class="tag" id="li-tag">Livello 1 di 20</div>
+      <div id="li-boss-banner"></div>
+      <div class="big-avatar" id="li-avatar">💻</div>
+      <h2 id="li-name">Nome</h2>
+      <div class="biz" id="li-biz">Azienda</div>
+      <div class="worth-pill">💰 <span id="li-worth">$0</span></div>
+      <p class="quip" id="li-quip">"..."</p>
+      <button class="btn-primary" id="btn-golevel">Via! Il cronometro parte</button>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="screen-game">
+    <div class="game-head">
+      <div class="mini-avatar" id="g-avatar">💻</div>
+      <div class="who">
+        <div class="name" id="g-name">Nome</div>
+        <div class="lvl" id="g-lvl">Livello 1/20</div>
+      </div>
+      <div class="timer" id="g-timer">5:00</div>
+      <button class="btn-ghost" id="btn-giveup" style="flex:none;">🏳️ Termina qui</button>
+    </div>
+    <div class="spend-bar-wrap">
+      <div class="spend-row">
+        <span>Patrimonio da spendere</span>
+        <span class="rem">Rimangono <span class="num" id="g-remaining">$0</span> su <span id="g-total">$0</span></span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="g-bar"></div></div>
+      <div class="donate-row"><button class="btn-donate" id="btn-donate" disabled>🪙 Dona il resto in beneficenza</button></div>
+    </div>
+    <div class="cats" id="g-cats"></div>
+    <div class="game-body">
+      <div class="shop"><div class="grid" id="g-grid"></div></div>
+      <div class="feed">
+        <h3>Acquisti recenti</h3>
+        <div id="g-feed"><div class="feed-empty">Ancora nessun acquisto... inizia a spendere!</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL RESULT -->
+  <section class="screen" id="screen-levelresult">
+    <div class="center-wrap">
+      <div class="result-badge" id="lr-badge">🎉</div>
+      <h2 id="lr-title">Livello completato!</h2>
+      <div class="stars" id="lr-stars">⭐⭐⭐</div>
+      <div class="recap-card" id="lr-recap"></div>
+      <button class="btn-primary" id="btn-continue">Continua</button>
+    </div>
+  </section>
+
+  <!-- FINAL REPORT -->
+  <section class="screen" id="screen-final">
+    <div class="center-wrap">
+      <div class="final-hero">🏆</div>
+      <h2>Resoconto finale dello spreco</h2>
+      <div class="final-total" id="fr-total">$0</div>
+      <div class="sub" id="fr-sub" style="color:var(--text-dim)">polverizzati in 0 livelli</div>
+      <div class="funfacts" id="fr-funfacts"></div>
+      <h3 style="margin:22px 0 2px;">Spesa per categoria</h3>
+      <div class="cat-chart" id="fr-catchart"></div>
+      <h3 style="margin:22px 0 2px;">Livello per livello</h3>
+      <div class="level-list" id="fr-levellist"></div>
+      <div style="margin-top:26px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn-primary" id="btn-replay">Rigioca da capo</button>
+      </div>
+      <p class="disclaimer" style="margin-top:18px;">Cifre e paragoni sono semplificati e scherzosi, pensati per il gioco — non sono dati economici reali.</p>
+    </div>
+  </section>
+
+  <div class="floaters" id="floaters"></div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- DATI ---------------- */
+
+const BILLIONAIRES = [
+  {name:"Michael Dell", biz:"Dell Technologies", worth:25e9, emoji:"💻", quip:"\"Ho costruito computer, ora proviamo a smontare il mio conto in banca.\""},
+  {name:"Giovanni Ferrero", biz:"Ferrero — Nutella & co.", worth:30e9, emoji:"🍫", quip:"\"Dolce la vita, dolce anche il patrimonio da far sparire.\""},
+  {name:"Jacqueline Mars", biz:"Mars Inc.", worth:38e9, emoji:"🍬", quip:"\"M&M's a parte, qui si parla di miliardi veri.\""},
+  {name:"Zhang Yiming", biz:"ByteDance / TikTok", worth:45e9, emoji:"📱", quip:"\"Il mio patrimonio scorre più veloce di un feed infinito.\""},
+  {name:"Charles Koch", biz:"Koch Industries", worth:52e9, emoji:"🏭", quip:"\"Industria pesante, portafoglio ancora più pesante.\""},
+  {name:"Phil Knight", biz:"Nike", worth:60e9, emoji:"👟", quip:"\"Just spend it.\""},
+  {name:"Michael Bloomberg", biz:"Bloomberg LP", worth:68e9, emoji:"📊", quip:"\"I numeri sono la mia passione. Ora devi farli scendere a zero.\""},
+  {name:"Carlos Slim", biz:"Grupo Carso", worth:78e9, emoji:"📡", quip:"\"Dalle telecomunicazioni ai tuoi acquisti: tutto collegato.\""},
+  {name:"Amancio Ortega", biz:"Zara / Inditex", worth:90e9, emoji:"👔", quip:"\"Nel mio impero la moda cambia ogni due settimane. Il conto, molto meno.\""},
+  {name:"Françoise Bettencourt Meyers", biz:"L'Oréal", worth:100e9, emoji:"💄", quip:"\"Perché io valgo... novanta miliardi in più del livello scorso.\""},
+  {name:"Steve Ballmer", biz:"Ex-Microsoft / LA Clippers", worth:115e9, emoji:"🏀", quip:"\"DEVELOPERS! DEVELOPERS! Ora SPENDERS! SPENDERS!\""},
+  {name:"Mukesh Ambani", biz:"Reliance Industries", worth:130e9, emoji:"🛢️", quip:"\"Dall'energia all'energia di spesa: cambia poco.\""},
+  {name:"Warren Buffett", biz:"Berkshire Hathaway", worth:145e9, emoji:"📈", quip:"\"Di solito investo a lungo termine. Oggi fa eccezione: hai 5 minuti.\""},
+  {name:"Sergey Brin", biz:"Google / Alphabet", worth:160e9, emoji:"🔍", quip:"\"Cerca 'come spendere 160 miliardi' — zero risultati utili.\""},
+  {name:"Larry Page", biz:"Google / Alphabet", worth:175e9, emoji:"🌐", quip:"\"Ho indicizzato il web. Indicizza tu i miei acquisti.\""},
+  {name:"Bill Gates", biz:"Microsoft / Fondazione Gates", worth:190e9, emoji:"🪟", quip:"\"640 miliardi dovrebbero bastare a chiunque. A me no.\""},
+  {name:"Larry Ellison", biz:"Oracle", worth:210e9, emoji:"☁️", quip:"\"Ho un'isola alle Hawaii. Vediamo cos'altro si può comprare.\""},
+  {name:"Mark Zuckerberg", biz:"Meta", worth:230e9, emoji:"👓", quip:"\"Benvenuto nel metaverso dello spreco.\""},
+  {name:"Jeff Bezos", biz:"Amazon / Blue Origin", worth:260e9, emoji:"📦", quip:"\"Consegna in giornata: il tuo patrimonio, azzerato.\""},
+  {name:"Elon Musk", biz:"Tesla / SpaceX / X", worth:400e9, emoji:"🚀", boss:true, quip:"\"Il patrimonio più grande della storia. Buona fortuna a spenderlo tutto.\""},
+];
+
+const ITEMS = [
+  {id:'watch',       name:'Orologio raro',               emoji:'⌚', price:5e6,    max:150, cat:'Lusso'},
+  {id:'car',         name:'Auto sportiva',                emoji:'🏎️', price:3e6,    max:200, cat:'Veicoli'},
+  {id:'fountain',    name:'Fontana di champagne (1 anno)',emoji:'🍾', price:8e6,    max:60,  cat:'Stravaganze'},
+  {id:'cruise',      name:'Giro del mondo in crociera',   emoji:'🛳️', price:12e6,   max:80,  cat:'Esperienze'},
+  {id:'villa',       name:'Villa di lusso',                emoji:'🏡', price:30e6,   max:150, cat:'Immobili'},
+  {id:'heli',        name:'Elicottero privato',            emoji:'🚁', price:15e6,   max:100, cat:'Veicoli'},
+  {id:'pizza',       name:'Milione di pizze nel mondo',    emoji:'🍕', price:20e6,   max:40,  cat:'Stravaganze'},
+  {id:'concert',     name:'Concerto privato di una superstar', emoji:'🎤', price:25e6, max:50, cat:'Esperienze'},
+  {id:'classic',     name:"Collezione di auto d'epoca",   emoji:'🚘', price:60e6,   max:60,  cat:'Veicoli'},
+  {id:'penthouse',   name:'Attico a Manhattan',            emoji:'🏙️', price:80e6,   max:80,  cat:'Immobili'},
+  {id:'castle',      name:'Castello storico',               emoji:'🏰', price:70e6,   max:50,  cat:'Immobili'},
+  {id:'jewel',       name:'Gioiello iconico',               emoji:'💍', price:45e6,   max:60,  cat:'Lusso'},
+  {id:'jet',         name:'Jet privato',                    emoji:'✈️', price:70e6,   max:120, cat:'Veicoli'},
+  {id:'space',       name:'Posto su volo spaziale',         emoji:'🚀', price:55e6,   max:80,  cat:'Esperienze'},
+  {id:'art',         name:"Opera d'arte celebre",           emoji:'🎨', price:130e6,  max:50,  cat:'Lusso'},
+  {id:'island',      name:'Isola privata',                  emoji:'🏝️', price:180e6,  max:60,  cat:'Immobili'},
+  {id:'diamonds',    name:'Collezione di diamanti rari',    emoji:'💎', price:350e6,  max:30,  cat:'Lusso'},
+  {id:'yacht',       name:'Megayacht',                      emoji:'🛥️', price:500e6,  max:60,  cat:'Veicoli'},
+  {id:'foundation',  name:'Fondazione benefica mondiale',   emoji:'❤️', price:600e6,  max:40,  cat:'Beneficenza'},
+  {id:'skyscraper',  name:'Grattacielo personale',          emoji:'🏢', price:1.5e9,  max:20,  cat:'Immobili'},
+  {id:'navy',        name:'Flotta navale privata',          emoji:'🚢', price:2.5e9,  max:20,  cat:'Veicoli'},
+  {id:'cure',        name:'Finanziamento cura di una malattia', emoji:'🧬', price:2e9, max:25, cat:'Beneficenza'},
+  {id:'team',        name:'Quota di una squadra sportiva',  emoji:'🏆', price:4e9,    max:20,  cat:'Business'},
+  {id:'hotel',       name:'Catena alberghiera di lusso',    emoji:'🏨', price:9e9,    max:8,   cat:'Business'},
+  {id:'bank',        name:'Quota di controllo in una banca',emoji:'🏦', price:15e9,   max:6,   cat:'Business'},
+  {id:'company',     name:'Acquisizione di una grande azienda', emoji:'📈', price:28e9, max:6,  cat:'Business'},
+  {id:'faceisland',  name:'Isola a forma del tuo volto',    emoji:'🗿', price:3e9,    max:1,   cat:'Stravaganze'},
+];
+
+const CATS = ['Tutti','Immobili','Veicoli','Lusso','Esperienze','Business','Beneficenza','Stravaganze'];
+const CAT_COLOR = {Immobili:'#35e0a1',Veicoli:'#4f8cff',Lusso:'#ffcf4d',Esperienze:'#9b7dff',Business:'#ff8a3d',Beneficenza:'#ff5d9e',Stravaganze:'#ff5d73'};
+
+/* ---------------- STATO ---------------- */
+
+const state = {
+  levelIndex: 0,
+  total: 0,
+  remaining: 0,
+  stock: {},
+  cart: {},
+  timerSec: 300,
+  timerHandle: null,
+  activeCat: 'Tutti',
+  history: [], // per livello: {billionaire, success, spentTotal, cart, donated, distinctCats}
+  running: false,
+};
+
+/* ---------------- UTIL ---------------- */
+
+function fmt(n){
+  n = Math.round(n);
+  if(Math.abs(n) >= 1e9) return '$' + (n/1e9).toLocaleString('it-IT',{maximumFractionDigits:2}) + ' Mld';
+  if(Math.abs(n) >= 1e6) return '$' + (n/1e6).toLocaleString('it-IT',{maximumFractionDigits:1}) + ' Mln';
+  return '$' + n.toLocaleString('it-IT');
+}
+function fmtTime(s){
+  const m = Math.floor(s/60), ss = s%60;
+  return m + ':' + String(ss).padStart(2,'0');
+}
+function $(id){ return document.getElementById(id); }
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+function itemById(id){ return ITEMS.find(i=>i.id===id); }
+
+/* piccolo audio feedback, nessun asset esterno */
+let actx;
+function beep(freq, dur, type, vol){
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.value = vol!=null?vol:0.05;
+    o.connect(g); g.connect(actx.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+    o.stop(actx.currentTime + dur);
+  }catch(e){}
+}
+function sndBuy(){ beep(880,0.08,'triangle',0.045); }
+function sndWin(){ beep(523,0.12,'sine',0.06); setTimeout(()=>beep(784,0.18,'sine',0.06),110); setTimeout(()=>beep(1046,0.22,'sine',0.07),230); }
+function sndFail(){ beep(220,0.3,'sawtooth',0.05); setTimeout(()=>beep(140,0.4,'sawtooth',0.05),140); }
+
+/* ---------------- CONFETTI ---------------- */
+const confettiCanvas = $('confetti');
+const cctx = confettiCanvas.getContext('2d');
+let confettiParticles = [];
+function resizeConfetti(){ confettiCanvas.width = innerWidth; confettiCanvas.height = innerHeight; }
+window.addEventListener('resize', resizeConfetti);
+resizeConfetti();
+function burstConfetti(){
+  const colors = ['#ffcf4d','#35e0a1','#9b7dff','#ff5d9e','#4f8cff'];
+  for(let i=0;i<110;i++){
+    confettiParticles.push({
+      x: innerWidth/2 + (Math.random()-0.5)*innerWidth*0.6,
+      y: -20 - Math.random()*80,
+      vx: (Math.random()-0.5)*3,
+      vy: 2 + Math.random()*4,
+      size: 5 + Math.random()*6,
+      color: colors[(Math.random()*colors.length)|0],
+      rot: Math.random()*360,
+      vr: (Math.random()-0.5)*10,
+      life: 0
+    });
+  }
+  if(!confettiRunning) runConfetti();
+}
+let confettiRunning = false;
+function runConfetti(){
+  confettiRunning = true;
+  cctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+  confettiParticles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.04; p.rot+=p.vr; p.life++;
+    cctx.save();
+    cctx.translate(p.x,p.y); cctx.rotate(p.rot*Math.PI/180);
+    cctx.fillStyle = p.color;
+    cctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+    cctx.restore();
+  });
+  confettiParticles = confettiParticles.filter(p=>p.y < innerHeight+40 && p.life < 420);
+  if(confettiParticles.length){
+    requestAnimationFrame(runConfetti);
+  } else {
+    confettiRunning = false;
+  }
+}
+
+function floatText(txt, x, y, color){
+  const el = document.createElement('div');
+  el.className = 'floater';
+  el.textContent = txt;
+  el.style.left = x+'px'; el.style.top = y+'px';
+  if(color) el.style.color = color;
+  $('floaters').appendChild(el);
+  setTimeout(()=>el.remove(), 1000);
+}
+
+/* ---------------- FLOW ---------------- */
+
+function startGame(){
+  state.levelIndex = 0;
+  state.history = [];
+  showLevelIntro();
+}
+
+function renderLevelTrail(){
+  const el = $('level-trail'); el.innerHTML='';
+  BILLIONAIRES.forEach((b,i)=>{
+    const d = document.createElement('div');
+    d.className = 'dot' + (i < state.levelIndex ? ' done' : '') + (b.boss ? ' boss' : '');
+    el.appendChild(d);
+  });
+}
+
+function showLevelIntro(){
+  const b = BILLIONAIRES[state.levelIndex];
+  renderLevelTrail();
+  $('li-tag').textContent = 'Livello ' + (state.levelIndex+1) + ' di ' + BILLIONAIRES.length;
+  $('li-boss-banner').innerHTML = b.boss ? '<div class="boss-banner">👑 BOSS FINALE</div>' : '';
+  const av = $('li-avatar');
+  av.textContent = b.emoji;
+  av.classList.toggle('boss', !!b.boss);
+  $('li-name').textContent = b.name;
+  $('li-biz').textContent = b.biz;
+  $('li-worth').textContent = fmt(b.worth);
+  $('li-quip').textContent = b.quip;
+  $('btn-golevel').textContent = b.boss ? 'Affronta il boss finale!' : 'Via! Il cronometro parte';
+  showScreen('screen-levelintro');
+}
+
+function buildCatTabs(){
+  const el = $('g-cats'); el.innerHTML = '';
+  CATS.forEach(c=>{
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (c===state.activeCat?' active':'');
+    btn.textContent = c;
+    btn.onclick = ()=>{ state.activeCat = c; buildCatTabs(); renderGrid(); };
+    el.appendChild(btn);
+  });
+}
+
+function startLevel(){
+  const b = BILLIONAIRES[state.levelIndex];
+  state.total = b.worth;
+  state.remaining = b.worth;
+  state.stock = {}; ITEMS.forEach(i=> state.stock[i.id] = i.max);
+  state.cart = {};
+  state.timerSec = 300;
+  state.activeCat = 'Tutti';
+  state.running = true;
+
+  $('g-avatar').textContent = b.emoji;
+  $('g-name').textContent = b.name;
+  $('g-lvl').textContent = 'Livello ' + (state.levelIndex+1) + '/' + BILLIONAIRES.length + (b.boss ? ' · 👑 BOSS' : '');
+  $('g-feed').innerHTML = '<div class="feed-empty">Ancora nessun acquisto... inizia a spendere!</div>';
+
+  buildCatTabs();
+  renderGrid();
+  updateHeader();
+
+  clearInterval(state.timerHandle);
+  state.timerHandle = setInterval(tick, 1000);
+  showScreen('screen-game');
+}
+
+function tick(){
+  if(!state.running) return;
+  state.timerSec--;
+  updateHeader();
+  if(state.timerSec <= 0){
+    clearInterval(state.timerHandle);
+    endLevel(false);
+  }
+}
+
+function donateEligible(){
+  // si può donare solo gli "spiccioli": non è una scorciatoia per saltare lo shopping
+  return state.remaining > 0 && state.remaining <= state.total * 0.05;
+}
+
+function updateHeader(){
+  $('g-timer').textContent = fmtTime(Math.max(0,state.timerSec));
+  $('g-timer').classList.toggle('low', state.timerSec <= 30);
+  $('g-remaining').textContent = fmt(state.remaining);
+  $('g-total').textContent = fmt(state.total);
+  const pct = Math.min(100, ((state.total - state.remaining) / state.total) * 100);
+  $('g-bar').style.width = pct + '%';
+  const db = $('btn-donate');
+  const eligible = donateEligible();
+  db.classList.toggle('enabled', eligible);
+  db.disabled = !eligible;
+}
+
+function renderGrid(){
+  const grid = $('g-grid'); grid.innerHTML = '';
+  const list = state.activeCat === 'Tutti' ? ITEMS : ITEMS.filter(i=>i.cat===state.activeCat);
+  list.forEach(item=>{
+    const stock = state.stock[item.id];
+    const owned = state.cart[item.id] || 0;
+    const card = document.createElement('div');
+    card.className = 'item-card' + (stock<=0 ? ' soldout' : '');
+    card.id = 'card-'+item.id;
+    card.innerHTML =
+      (owned>0 ? '<div class="owned">x'+owned+'</div>' : '') +
+      '<div class="emo">'+item.emoji+'</div>' +
+      '<div class="nm">'+item.name+'</div>' +
+      '<div class="pr">'+fmt(item.price)+'</div>' +
+      '<div class="stock">'+stock+'/'+item.max+' disponibili</div>' +
+      '<button class="buy-btn" '+((stock<=0||item.price>state.remaining)?'disabled':'')+'>Compra</button>';
+    card.querySelector('.buy-btn').onclick = ()=>buyItem(item.id, card);
+    grid.appendChild(card);
+  });
+}
+
+function refreshAffordability(){
+  ITEMS.forEach(item=>{
+    const card = $('card-'+item.id);
+    if(!card) return;
+    const stock = state.stock[item.id];
+    const btn = card.querySelector('.buy-btn');
+    btn.disabled = stock<=0 || item.price>state.remaining;
+    card.classList.toggle('soldout', stock<=0);
+  });
+}
+
+function buyItem(id, cardEl){
+  if(!state.running) return;
+  const item = itemById(id);
+  if(state.stock[id] <= 0 || item.price > state.remaining) return;
+
+  state.stock[id]--;
+  state.cart[id] = (state.cart[id]||0) + 1;
+  state.remaining -= item.price;
+
+  sndBuy();
+  updateHeader();
+
+  const badge = cardEl.querySelector('.owned');
+  if(badge){ badge.textContent = 'x'+state.cart[id]; }
+  else {
+    const b = document.createElement('div');
+    b.className='owned'; b.textContent='x'+state.cart[id];
+    cardEl.prepend(b);
+  }
+  cardEl.classList.remove('pulse'); void cardEl.offsetWidth; cardEl.classList.add('pulse');
+  refreshAffordability();
+
+  const rect = cardEl.getBoundingClientRect();
+  floatText('-'+fmt(item.price), rect.left + rect.width/2 - 30, rect.top, 'var(--green)');
+
+  const feed = $('g-feed');
+  if(feed.querySelector('.feed-empty')) feed.innerHTML = '';
+  const row = document.createElement('div');
+  row.className = 'feed-item';
+  row.innerHTML = '<span class="fe">'+item.emoji+'</span><span class="fn">'+item.name+'</span><span class="fp">-'+fmt(item.price)+'</span>';
+  feed.prepend(row);
+
+  if(state.remaining <= 0){
+    state.remaining = 0;
+    clearInterval(state.timerHandle);
+    endLevel(true);
+  } else {
+    const stockLeft = state.stock[id];
+    if(stockLeft<=0) renderGrid();
+  }
+}
+
+function donateRest(){
+  if(!donateEligible()) return;
+  state.cart['_donated'] = (state.cart['_donated']||0) + state.remaining;
+  state.remaining = 0;
+  clearInterval(state.timerHandle);
+  sndBuy();
+  endLevel(true);
+}
+$('btn-donate').onclick = donateRest;
+
+function distinctCategoriesUsed(cart){
+  const set = new Set();
+  Object.keys(cart).forEach(id=>{
+    if(id==='_donated') return;
+    if((cart[id]||0)>0) set.add(itemById(id).cat);
+  });
+  return set.size;
+}
+
+function starsFor(cart, success){
+  if(!success) return 0;
+  const donatedBig = (cart['_donated']||0) > state.total*0.5;
+  if(donatedBig) return 1;
+  const n = distinctCategoriesUsed(cart);
+  return Math.max(1, Math.min(5, n));
+}
+
+function endLevel(success){
+  state.running = false;
+  const b = BILLIONAIRES[state.levelIndex];
+  const spentTotal = state.total - state.remaining;
+  const record = {
+    billionaire: b,
+    success,
+    spentTotal,
+    total: state.total,
+    cart: Object.assign({}, state.cart),
+    stars: starsFor(state.cart, success),
+  };
+  state.history[state.levelIndex] = record;
+  showLevelResult(record);
+}
+
+function showLevelResult(record){
+  const scr = $('screen-levelresult');
+  scr.classList.remove('success','fail','screen-shake','flash-win','flash-fail');
+  void scr.offsetWidth;
+
+  if(record.success){
+    scr.classList.add('success','flash-win');
+    $('lr-badge').textContent = record.billionaire.boss ? '👑' : '🎉';
+    $('lr-title').textContent = record.billionaire.boss ? 'Boss finale sconfitto!' : 'Livello completato!';
+    sndWin(); burstConfetti();
+  } else {
+    scr.classList.add('fail','screen-shake','flash-fail');
+    $('lr-badge').textContent = '⏰';
+    $('lr-title').textContent = 'Tempo scaduto!';
+    sndFail();
+  }
+  $('lr-stars').textContent = record.success ? '⭐'.repeat(record.stars) + '☆'.repeat(5-record.stars) : '—';
+
+  const recap = $('lr-recap');
+  let html = '';
+  Object.keys(record.cart).forEach(id=>{
+    if(id==='_donated'){
+      html += '<div class="recap-line"><span>❤️ Donato in beneficenza</span><span>'+fmt(record.cart[id])+'</span></div>';
+    } else {
+      const item = itemById(id);
+      const qty = record.cart[id];
+      html += '<div class="recap-line"><span>'+item.emoji+' '+item.name+' x'+qty+'</span><span>'+fmt(item.price*qty)+'</span></div>';
+    }
+  });
+  if(!html) html = '<div class="recap-line"><span>Nessun acquisto effettuato.</span><span></span></div>';
+  html += '<div class="recap-total"><span>'+(record.success?'Totale speso':'Speso prima dello scadere')+'</span><span>'+fmt(record.spentTotal)+' / '+fmt(record.total)+'</span></div>';
+  recap.innerHTML = html;
+
+  $('btn-continue').textContent = record.success
+    ? (state.levelIndex >= BILLIONAIRES.length-1 ? 'Vedi il resoconto finale' : 'Livello successivo')
+    : 'Riprova questo livello';
+
+  showScreen('screen-levelresult');
+}
+
+$('btn-continue').onclick = ()=>{
+  const record = state.history[state.levelIndex];
+  if(record.success){
+    if(state.levelIndex >= BILLIONAIRES.length-1){
+      showFinalReport();
+    } else {
+      state.levelIndex++;
+      showLevelIntro();
+    }
+  } else {
+    startLevel();
+  }
+};
+
+/* ---------------- RESOCONTO FINALE ---------------- */
+
+function showFinalReport(){
+  const completed = state.history.filter(h=>h && h.success);
+  let totalSpent = 0;
+  const catTotals = {}; CATS.forEach(c=>{ if(c!=='Tutti') catTotals[c]=0; });
+  const itemCounts = {};
+  let totalDonated = 0;
+
+  completed.forEach(rec=>{
+    Object.keys(rec.cart).forEach(id=>{
+      if(id==='_donated'){
+        totalDonated += rec.cart[id];
+        totalSpent += rec.cart[id];
+        return;
+      }
+      const item = itemById(id);
+      const qty = rec.cart[id];
+      totalSpent += item.price*qty;
+      catTotals[item.cat] += item.price*qty;
+      itemCounts[id] = (itemCounts[id]||0) + qty;
+    });
+  });
+
+  $('fr-total').textContent = fmt(totalSpent);
+  $('fr-sub').textContent = 'polverizzati in ' + completed.length + ' livell' + (completed.length===1?'o':'i') + ' su ' + BILLIONAIRES.length;
+
+  /* fun facts */
+  const villas = itemCounts['villa']||0;
+  const yachts = itemCounts['yacht']||0;
+  const jets = itemCounts['jet']||0;
+  const islands = itemCounts['island']||0;
+  const companies = itemCounts['company']||0;
+  const cars = itemCounts['car']||0;
+  const facts = [
+    {v: villas, l:'Ville di lusso acquistate — una piccola cittadina privata'},
+    {v: yachts, l:'Megayacht — una flotta che intasa qualsiasi porto'},
+    {v: jets, l:'Jet privati — più di molte compagnie aeree regionali'},
+    {v: islands, l:'Isole private comprate'},
+    {v: companies, l:'Grandi aziende acquisite'},
+    {v: cars, l:'Auto sportive parcheggiate chissà dove'},
+    {v: fmt(totalDonated), l:'Donati in beneficenza'},
+  ];
+  $('fr-funfacts').innerHTML = facts.map(f=>
+    '<div class="funfact"><div class="fv">'+(typeof f.v==='number'?f.v.toLocaleString('it-IT'):f.v)+'</div><div class="fl">'+f.l+'</div></div>'
+  ).join('');
+
+  /* categorie */
+  const maxCat = Math.max(1, ...Object.values(catTotals));
+  $('fr-catchart').innerHTML = Object.keys(catTotals).map(c=>
+    '<div class="cat-row"><div class="cl">'+c+'</div><div class="ctrack"><div class="cfill" style="width:'+(catTotals[c]/maxCat*100)+'%; background:'+CAT_COLOR[c]+'"></div></div><div class="cv">'+fmt(catTotals[c])+'</div></div>'
+  ).join('');
+
+  /* lista livelli */
+  $('fr-levellist').innerHTML = state.history.map((rec,i)=>{
+    if(!rec) return '';
+    const b = rec.billionaire;
+    return '<div class="ll-row"><span class="lle">'+b.emoji+'</span><span class="lln">'+(i+1)+'. '+b.name+'</span><span class="lls" style="color:'+(rec.success?'var(--green)':'var(--red)')+'">'+(rec.success?('⭐'.repeat(rec.stars)):'non completato')+'</span></div>';
+  }).join('');
+
+  if(completed.length === BILLIONAIRES.length) burstConfetti();
+  showScreen('screen-final');
+}
+
+/* ---------------- EVENTI GLOBALI ---------------- */
+
+$('btn-start').onclick = startGame;
+$('btn-golevel').onclick = startLevel;
+$('btn-replay').onclick = ()=>{ showScreen('screen-intro'); };
+$('btn-giveup').onclick = ()=>{
+  clearInterval(state.timerHandle);
+  state.running = false;
+  showFinalReport();
+};
+
+})();
+</script>
+</body>
+</html>
