@@ -4,13 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Spendi Tutto! La sfida dei miliardari</title>
-<meta name="claude:search" content="Gioco arcade nel browser in cui scegli un super-ricco (dal meno al più ricco, 20 livelli, boss finale) e devi spendere il suo intero patrimonio in 5 minuti comprando ville, yacht, jet, aziende e stranezze, prima che scada il tempo. Stile animato e giocoso con timer, barra di spesa, effetti e un resoconto finale con tutti gli acquisti. Somiglia a un clicker/gestionale comico sullo spreco del denaro.">
+<meta name="claude:search" content="Gioco arcade nel browser in cui scegli un super ricco (dal meno al piu ricco, 20 livelli, boss finale) e devi spendere il suo intero patrimonio in 5 minuti comprando oggetti di marche reali, aziende e stranezze, prima che scada il tempo. Offerte lampo, rivali che ti soffiano la merce e un resoconto finale sarcastico su tutto quello che hai comprato. Somiglia a un clicker comico sullo spreco del denaro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    /* tokens — tema unico (neon notte/casinò), nessuna variante chiara */
     --bg: #0a0d1c;
     --bg-soft: #11152b;
     --card: #181d3c;
@@ -25,7 +24,6 @@
     --purple: #9b7dff;
     --font-display: 'Baloo 2', system-ui, sans-serif;
     --font-body: 'Manrope', system-ui, sans-serif;
-    /* layout: shell fisso a pieno schermo, schermate impilate, una card centrale con header fisso + griglia scrollabile */
     color-scheme: dark;
   }
   *{box-sizing:border-box;}
@@ -58,7 +56,6 @@
 
   .center-wrap{margin:auto; width:100%; max-width:720px; text-align:center;}
 
-  /* ---------- INTRO ---------- */
   #screen-intro .eyebrow{color:var(--gold); letter-spacing:.14em; text-transform:uppercase; font-weight:700; font-size:.8rem;}
   #screen-intro h1{font-size:clamp(2.1rem,6vw,3.4rem); margin:10px 0 6px; line-height:1.05;
     background:linear-gradient(90deg,var(--gold),#ffe9a8 45%,var(--gold));
@@ -68,11 +65,14 @@
     background:var(--card); border:1px solid var(--line); border-radius:18px;
     padding:20px 22px; text-align:left; margin:0 auto 22px; max-width:560px;
   }
-  .rules-card .rule{display:flex; gap:12px; align-items:flex-start; padding:9px 0;}
+  .rules-card .rule{display:flex; gap:14px; align-items:flex-start; padding:9px 0;}
   .rules-card .rule + .rule{border-top:1px dashed var(--line);}
-  .rules-card .ico{font-size:1.3rem; width:28px; text-align:center; flex:none;}
+  .rules-card .num{
+    font-family:var(--font-display); font-weight:800; font-size:1rem; width:24px; height:24px; flex:none;
+    border-radius:50%; background:var(--card-hi); color:var(--gold); display:flex; align-items:center; justify-content:center;
+  }
   .rules-card b{color:var(--gold);}
-  .disclaimer{color:var(--text-dim); font-size:.78rem; max-width:560px; margin:0 auto 24px; line-height:1.5;}
+  .disclaimer{color:var(--text-dim); font-size:.78rem; max-width:560px; margin:28px auto 24px; line-height:1.5;}
   .btn-primary{
     background:linear-gradient(180deg,#ffdc73,var(--gold)); color:var(--gold-ink);
     font-family:var(--font-display); font-weight:700; font-size:1.15rem;
@@ -80,28 +80,24 @@
     transition: transform .08s ease;
   }
   .btn-primary:active{transform:translateY(6px); box-shadow:0 4px 0 #9a7a12, 0 6px 14px rgba(0,0,0,.3);}
-  .btn-secondary{
-    background:var(--card-hi); color:var(--text); border:1px solid var(--line);
-    font-weight:700; padding:13px 28px; border-radius:999px; font-size:1rem;
-  }
-  .btn-secondary:hover{border-color:var(--gold);}
   .btn-ghost{background:transparent; color:var(--text-dim); font-weight:700; padding:10px 18px; border-radius:999px;}
   .btn-ghost:hover{color:var(--text);}
 
-  /* progress dots across top during the run */
   .level-trail{display:flex; gap:5px; justify-content:center; margin:18px 0 6px; flex-wrap:wrap; max-width:620px;}
   .level-trail .dot{width:9px; height:9px; border-radius:50%; background:var(--line);}
   .level-trail .dot.done{background:var(--green);}
   .level-trail .dot.boss{width:13px; height:13px; background:var(--purple);}
 
-  /* ---------- LEVEL INTRO ---------- */
   #screen-levelintro .tag{color:var(--text-dim); font-weight:700; letter-spacing:.1em; text-transform:uppercase; font-size:.78rem;}
-  .big-avatar{
-    width:128px; height:128px; border-radius:50%; margin:14px auto 10px; display:flex; align-items:center; justify-content:center;
-    font-size:3.4rem; border:3px solid var(--line); position:relative;
-    box-shadow:0 0 0 8px rgba(255,255,255,.02);
+  .avatar{
+    border-radius:50%; margin:14px auto 10px; display:flex; align-items:center; justify-content:center;
+    border:3px solid var(--line); position:relative; font-family:var(--font-display); font-weight:800;
+    text-align:center; line-height:1.05; padding:4px; overflow:hidden; letter-spacing:-0.02em; word-break:break-word;
   }
-  .big-avatar.boss{width:160px;height:160px;font-size:4.4rem; border-color:var(--gold); box-shadow:0 0 40px rgba(255,207,77,.35), 0 0 0 8px rgba(255,207,77,.05);}
+  .mini-avatar{padding:2px;}
+  .big-avatar{width:120px; height:120px; font-size:2.6rem;}
+  .big-avatar.boss{width:150px;height:150px;font-size:3.2rem; box-shadow:0 0 40px rgba(255,207,77,.3), 0 0 0 8px rgba(255,207,77,.05);}
+  .mini-avatar{width:46px;height:46px;font-size:1.1rem; flex:none;}
   #screen-levelintro h2{font-size:clamp(1.6rem,5vw,2.3rem); margin:4px 0 2px;}
   #screen-levelintro .biz{color:var(--text-dim); margin-bottom:14px; font-weight:600;}
   .worth-pill{
@@ -111,17 +107,14 @@
   }
   .quip{color:var(--text-dim); font-style:italic; max-width:480px; margin:0 auto 22px; font-size:.95rem;}
   .boss-banner{
-    font-family:var(--font-display); font-weight:800; letter-spacing:.08em; color:var(--bg);
+    font-family:var(--font-display); font-weight:800; letter-spacing:.12em; color:var(--bg);
     background:linear-gradient(90deg,var(--gold),#ff9d5c); display:inline-block; padding:5px 18px; border-radius:999px;
-    margin-bottom:10px; font-size:.85rem; animation:pulseBoss 1.4s ease-in-out infinite;
+    margin-bottom:10px; font-size:.82rem; animation:pulseBoss 1.4s ease-in-out infinite;
   }
   @keyframes pulseBoss{0%,100%{transform:scale(1)} 50%{transform:scale(1.05)}}
 
-  /* ---------- GAME SCREEN ---------- */
-  #screen-game{padding:14px clamp(12px,3vw,28px); gap:12px;}
+  #screen-game{padding:14px clamp(12px,3vw,28px); gap:10px;}
   .game-head{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
-  .mini-avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;border:2px solid var(--line); flex:none;}
-  .game-head .who{flex:none;}
   .game-head .who .name{font-weight:800; font-size:1.05rem;}
   .game-head .who .lvl{color:var(--text-dim); font-size:.75rem; font-weight:700;}
   .timer{
@@ -131,6 +124,17 @@
   }
   .timer.low{color:var(--red); border-color:var(--red); animation:tick .5s ease-in-out infinite;}
   @keyframes tick{0%,100%{transform:scale(1)} 50%{transform:scale(1.08)}}
+
+  .event-banner{
+    position:fixed; top:16px; left:50%; transform:translateX(-50%) translateY(-14px);
+    background:var(--card-hi); border:1px solid var(--line); padding:10px 22px; border-radius:12px;
+    font-weight:700; font-size:.85rem; opacity:0; pointer-events:none; transition:all .25s ease;
+    z-index:60; max-width:min(90vw,480px); text-align:center;
+  }
+  .event-banner.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  .event-banner.flash{border-color:var(--green); color:var(--green);}
+  .event-banner.rival{border-color:var(--red); color:var(--red);}
+  .event-banner.flavor{border-color:var(--purple); color:var(--text);}
 
   .spend-bar-wrap{display:flex; flex-direction:column; gap:6px;}
   .spend-row{display:flex; justify-content:space-between; font-size:.82rem; color:var(--text-dim); font-weight:700;}
@@ -147,6 +151,14 @@
   .btn-donate.enabled{color:var(--bg); background:var(--green); border-color:var(--green); animation:glow 1.2s ease-in-out infinite;}
   @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(53,224,161,.5)} 50%{box-shadow:0 0 0 7px rgba(53,224,161,0)}}
 
+  .qty-selector{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .qty-selector .qlabel{color:var(--text-dim); font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em;}
+  .qty-btn{
+    background:var(--card); border:1px solid var(--line); color:var(--text-dim);
+    padding:6px 14px; border-radius:999px; font-weight:800; font-size:.8rem;
+  }
+  .qty-btn.active{background:var(--purple); color:#fff; border-color:var(--purple);}
+
   .cats{display:flex; gap:8px; overflow-x:auto; padding-bottom:2px;}
   .cat-btn{
     flex:none; background:var(--card); border:1px solid var(--line); color:var(--text-dim);
@@ -156,20 +168,20 @@
 
   .game-body{display:flex; gap:14px; flex:1; min-height:0;}
   .shop{flex:1 1 68%; overflow-y:auto; padding-right:4px;}
-  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px;}
   .item-card{
     background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 10px;
-    display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; position:relative;
-    transition:transform .08s ease, border-color .15s ease;
+    display:flex; flex-direction:column; align-items:stretch; gap:4px; text-align:left; position:relative;
+    transition:transform .08s ease, border-color .15s ease; border-left:3px solid var(--cat-color, var(--line));
   }
-  .item-card .emo{font-size:1.9rem;}
-  .item-card .nm{font-weight:700; font-size:.82rem; line-height:1.2; min-height:2.1em;}
+  .item-card .nm{font-weight:700; font-size:.84rem; line-height:1.25; min-height:2.3em;}
   .item-card .pr{color:var(--green); font-weight:800; font-size:.92rem;}
   .item-card .stock{color:var(--text-dim); font-size:.7rem;}
   .item-card .owned{position:absolute; top:6px; right:8px; background:var(--purple); color:#fff; font-size:.68rem; font-weight:800; padding:1px 7px; border-radius:999px;}
+  .item-card.exclusive{border-left-color:var(--gold); background:linear-gradient(180deg, rgba(255,207,77,.08), var(--card));}
   .buy-btn{
     margin-top:4px; width:100%; background:var(--gold); color:var(--gold-ink); font-weight:800;
-    padding:7px 0; border-radius:10px; font-size:.82rem;
+    padding:7px 0; border-radius:10px; font-size:.8rem;
   }
   .buy-btn:disabled{background:var(--line); color:var(--text-dim);}
   .item-card.pulse{animation:buyPulse .3s ease;}
@@ -177,36 +189,41 @@
   .item-card.soldout{opacity:.45;}
 
   .feed{
-    flex:1 1 32%; max-width:260px; background:var(--card); border:1px solid var(--line); border-radius:14px;
+    flex:1 1 32%; max-width:270px; background:var(--card); border:1px solid var(--line); border-radius:14px;
     padding:10px 12px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;
   }
   .feed h3{margin:0 0 2px; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--text-dim);}
-  .feed-item{display:flex; align-items:center; gap:8px; font-size:.82rem; background:var(--bg-soft); border-radius:8px; padding:5px 8px; animation:slideIn .25s ease;}
+  .feed-item{background:var(--bg-soft); border-radius:8px; padding:6px 9px; animation:slideIn .25s ease;}
   @keyframes slideIn{from{opacity:0; transform:translateX(10px)} to{opacity:1; transform:translateX(0)}}
-  .feed-item .fe{font-size:1.1rem;}
-  .feed-item .fn{flex:1; font-weight:700;}
-  .feed-item .fp{color:var(--green); font-weight:800; font-size:.76rem;}
+  .feed-item .fn{display:flex; justify-content:space-between; gap:8px; font-size:.8rem; font-weight:700;}
+  .feed-item .fp{color:var(--green); font-weight:800; font-size:.76rem; white-space:nowrap;}
+  .feed-item .fq{color:var(--text-dim); font-size:.72rem; font-style:italic; margin-top:2px;}
   .feed-empty{color:var(--text-dim); font-size:.8rem; font-style:italic;}
 
   .floaters{position:fixed; inset:0; pointer-events:none; z-index:40;}
   .floater{position:absolute; font-family:var(--font-display); font-weight:800; color:var(--green); font-size:1.1rem; animation:floatUp 1s ease-out forwards;}
   @keyframes floatUp{0%{opacity:1; transform:translateY(0)} 100%{opacity:0; transform:translateY(-60px)}}
 
-  /* ---------- LEVEL RESULT ---------- */
-  #screen-levelresult .result-badge{font-size:3.4rem;}
-  #screen-levelresult h2{font-size:clamp(1.8rem,5vw,2.6rem); margin:6px 0 4px;}
-  #screen-levelresult.fail h2{color:var(--red);}
-  #screen-levelresult.success h2{color:var(--green);}
-  .stars{font-size:1.5rem; letter-spacing:4px; margin-bottom:10px;}
-  .recap-card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 18px; max-width:560px; margin:0 auto 18px; text-align:left; max-height:34vh; overflow-y:auto;}
+  #screen-levelresult .eyebrow-result{font-weight:800; letter-spacing:.1em; text-transform:uppercase; font-size:.85rem;}
+  #screen-levelresult h2{font-size:clamp(1.8rem,5vw,2.6rem); margin:4px 0 4px;}
+  #screen-levelresult.fail .eyebrow-result, #screen-levelresult.fail h2{color:var(--red);}
+  #screen-levelresult.success .eyebrow-result, #screen-levelresult.success h2{color:var(--green);}
+  .dots-rating{font-size:1.1rem; letter-spacing:5px; margin-bottom:10px; color:var(--gold);}
+  .recap-card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 18px; max-width:560px; margin:0 auto 14px; text-align:left; max-height:28vh; overflow-y:auto;}
   .recap-line{display:flex; justify-content:space-between; padding:5px 0; font-size:.9rem; border-bottom:1px dashed var(--line);}
   .recap-line:last-child{border-bottom:none;}
   .recap-total{display:flex; justify-content:space-between; font-weight:800; padding-top:8px; font-size:1rem;}
+  .roast-card{
+    background:var(--card-hi); border:1px solid var(--purple); border-radius:16px; padding:16px 20px;
+    max-width:560px; margin:0 auto 18px; text-align:left;
+  }
+  .roast-card p{margin:0 0 8px; font-size:.92rem; line-height:1.45; color:var(--text);}
+  .roast-card p:last-child{margin-bottom:0;}
+  .roast-title{font-family:var(--font-display); font-weight:800; color:var(--gold); margin-top:10px !important; font-size:1rem;}
 
-  /* ---------- FINAL REPORT ---------- */
   #screen-final{overflow-y:auto;}
   #screen-final .center-wrap{max-width:780px;}
-  .final-hero{font-size:3.6rem; margin-bottom:4px;}
+  #screen-final h2{margin-bottom:2px;}
   .final-total{font-family:var(--font-display); font-size:clamp(2rem,6vw,3rem); color:var(--gold); margin:4px 0;}
   .cat-chart{display:flex; flex-direction:column; gap:8px; max-width:560px; margin:18px auto; text-align:left;}
   .cat-row{display:flex; align-items:center; gap:10px; font-size:.85rem;}
@@ -220,7 +237,6 @@
   .funfact .fl{color:var(--text-dim); font-size:.78rem; margin-top:2px;}
   .level-list{max-width:620px; margin:14px auto 6px; text-align:left; display:flex; flex-direction:column; gap:5px;}
   .ll-row{display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:6px 12px; font-size:.82rem;}
-  .ll-row .lle{font-size:1.1rem;}
   .ll-row .lln{flex:1; font-weight:700;}
   .ll-row .lls{font-weight:800;}
 
@@ -233,58 +249,70 @@
 
   canvas#confetti{position:fixed; inset:0; pointer-events:none; z-index:50;}
 
+  .item-card .fact{color:var(--text-dim); font-size:.68rem; font-style:italic; line-height:1.3; margin-top:-2px;}
+
+  .modal-overlay{position:fixed; inset:0; background:rgba(5,7,16,.72); display:none; align-items:center; justify-content:center; z-index:80; padding:20px;}
+  .modal-overlay.show{display:flex;}
+  .modal-box{background:var(--card); border:1px solid var(--purple); border-radius:18px; padding:22px 24px; max-width:520px; width:100%; max-height:85vh; overflow-y:auto;}
+  .quiz-intro{font-weight:700; margin-bottom:14px; line-height:1.4;}
+  .quiz-message{color:var(--red); font-weight:700; font-size:.85rem; margin-bottom:12px;}
+  .quiz-q{margin-bottom:14px;}
+  .quiz-qtext{font-weight:700; margin-bottom:6px; font-size:.92rem;}
+  .quiz-opt{display:block; padding:7px 10px; border-radius:8px; background:var(--bg-soft); margin-bottom:6px; font-size:.86rem; cursor:pointer;}
+  .quiz-opt:hover{background:var(--card-hi);}
+  .quiz-opt input{margin-right:8px;}
+  .quiz-actions{display:flex; justify-content:flex-end; gap:10px; margin-top:10px; flex-wrap:wrap;}
+
   @media (max-width:640px){
     .game-body{flex-direction:column;}
     .feed{max-width:none; max-height:120px;}
-    .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));}
   }
 </style>
 </head>
 <body>
 <div class="app" id="app">
 
-  <!-- INTRO -->
   <section class="screen active" id="screen-intro">
     <div class="center-wrap">
       <div class="eyebrow">Un gioco di spreco estremo</div>
-      <h1>Spendi Tutto! 💸</h1>
-      <p class="sub">La sfida dei miliardari — incarna 20 tra le persone più ricche del pianeta e prova a far sparire il loro intero patrimonio prima che scada il tempo.</p>
+      <h1>Spendi Tutto!</h1>
+      <p class="sub">La sfida dei miliardari. Incarna 20 tra le persone piu ricche del pianeta e prova a far sparire il loro intero patrimonio prima che scada il tempo.</p>
       <div class="rules-card">
-        <div class="rule"><div class="ico">⏱️</div><div><b>Hai 5 minuti a livello.</b> Se il tempo scade e non hai speso tutto, non ottieni nulla: il livello va rifatto.</div></div>
-        <div class="rule"><div class="ico">📈</div><div><b>20 livelli, dal più facile al più difficile.</b> Si parte dal meno ricco e si arriva al patrimonio più grande del mondo: il boss finale.</div></div>
-        <div class="rule"><div class="ico">🛍️</div><div><b>Compra di tutto:</b> ville, yacht, jet, isole, opere d'arte, interi hotel, quote di aziende e qualche stranezza — ma ogni oggetto ha una disponibilità limitata.</div></div>
-        <div class="rule"><div class="ico">🪙</div><div><b>Spiccioli di fine livello:</b> quando resta solo una piccola parte del patrimonio (il 5% o meno), puoi donarla in beneficenza per chiudere il conto.</div></div>
+        <div class="rule"><div class="num">1</div><div><b>Hai 5 minuti a livello.</b> Se il tempo scade e non hai speso tutto, non ottieni nulla: il livello va rifatto.</div></div>
+        <div class="rule"><div class="num">2</div><div><b>20 livelli, dal piu facile al piu difficile.</b> Si parte dal meno ricco e si arriva al patrimonio piu grande del mondo: il boss finale.</div></div>
+        <div class="rule"><div class="num">3</div><div><b>Compra di tutto:</b> ville, auto e orologi di marca, jet, isole, interi hotel, quote di aziende e qualche stranezza. Ogni oggetto ha una disponibilita limitata, e ogni miliardario nasconde un pezzo esclusivo tutto suo.</div></div>
+        <div class="rule"><div class="num">4</div><div><b>Succedono cose.</b> Offerte lampo, rivali che ti soffiano la merce sotto il naso, imprevisti vari: resta attento mentre fai shopping.</div></div>
+        <div class="rule"><div class="num">5</div><div><b>Spiccioli di fine livello:</b> quando resta solo una piccola parte del patrimonio (il 5% o meno), puoi donarla in beneficenza per chiudere il conto.</div></div>
       </div>
       <button class="btn-primary" id="btn-start">Inizia la sfida</button>
-      <p class="disclaimer">Patrimoni, prezzi e disponibilità sono cifre arrotondate e semplificate a scopo ludico: non rappresentano dati finanziari reali o aggiornati in tempo reale.</p>
+      <p class="disclaimer">Patrimoni, prezzi e disponibilita sono cifre arrotondate e semplificate a scopo ludico: non rappresentano dati finanziari reali o aggiornati in tempo reale. I marchi citati servono solo a dare colore al gioco.</p>
     </div>
   </section>
 
-  <!-- LEVEL INTRO -->
   <section class="screen" id="screen-levelintro">
     <div class="center-wrap">
       <div class="level-trail" id="level-trail"></div>
       <div class="tag" id="li-tag">Livello 1 di 20</div>
       <div id="li-boss-banner"></div>
-      <div class="big-avatar" id="li-avatar">💻</div>
+      <div class="avatar big-avatar" id="li-avatar">MD</div>
       <h2 id="li-name">Nome</h2>
       <div class="biz" id="li-biz">Azienda</div>
-      <div class="worth-pill">💰 <span id="li-worth">$0</span></div>
-      <p class="quip" id="li-quip">"..."</p>
+      <div class="worth-pill">Patrimonio: <span id="li-worth">$0</span></div>
+      <p class="quip" id="li-quip">...</p>
       <button class="btn-primary" id="btn-golevel">Via! Il cronometro parte</button>
     </div>
   </section>
 
-  <!-- GAME -->
   <section class="screen" id="screen-game">
     <div class="game-head">
-      <div class="mini-avatar" id="g-avatar">💻</div>
+      <div class="avatar mini-avatar" id="g-avatar">MD</div>
       <div class="who">
         <div class="name" id="g-name">Nome</div>
         <div class="lvl" id="g-lvl">Livello 1/20</div>
       </div>
       <div class="timer" id="g-timer">5:00</div>
-      <button class="btn-ghost" id="btn-giveup" style="flex:none;">🏳️ Termina qui</button>
+      <button class="btn-ghost" id="btn-giveup">Abbandona la partita</button>
     </div>
     <div class="spend-bar-wrap">
       <div class="spend-row">
@@ -292,33 +320,37 @@
         <span class="rem">Rimangono <span class="num" id="g-remaining">$0</span> su <span id="g-total">$0</span></span>
       </div>
       <div class="bar-track"><div class="bar-fill" id="g-bar"></div></div>
-      <div class="donate-row"><button class="btn-donate" id="btn-donate" disabled>🪙 Dona il resto in beneficenza</button></div>
+      <div class="donate-row"><button class="btn-donate" id="btn-donate" disabled>Dona il resto in beneficenza</button></div>
+    </div>
+    <div class="qty-selector" id="qty-selector">
+      <span class="qlabel">Acquista:</span>
+      <button class="qty-btn active" data-q="1">x1</button>
+      <button class="qty-btn" data-q="10">x10</button>
+      <button class="qty-btn" data-q="max">Il massimo possibile</button>
     </div>
     <div class="cats" id="g-cats"></div>
     <div class="game-body">
       <div class="shop"><div class="grid" id="g-grid"></div></div>
       <div class="feed">
         <h3>Acquisti recenti</h3>
-        <div id="g-feed"><div class="feed-empty">Ancora nessun acquisto... inizia a spendere!</div></div>
+        <div id="g-feed"><div class="feed-empty">Ancora nessun acquisto. Inizia a spendere.</div></div>
       </div>
     </div>
   </section>
 
-  <!-- LEVEL RESULT -->
   <section class="screen" id="screen-levelresult">
     <div class="center-wrap">
-      <div class="result-badge" id="lr-badge">🎉</div>
+      <div class="eyebrow-result" id="lr-eyebrow">Risultato</div>
       <h2 id="lr-title">Livello completato!</h2>
-      <div class="stars" id="lr-stars">⭐⭐⭐</div>
+      <div class="dots-rating" id="lr-stars">...</div>
       <div class="recap-card" id="lr-recap"></div>
+      <div class="roast-card" id="lr-roast"></div>
       <button class="btn-primary" id="btn-continue">Continua</button>
     </div>
   </section>
 
-  <!-- FINAL REPORT -->
   <section class="screen" id="screen-final">
     <div class="center-wrap">
-      <div class="final-hero">🏆</div>
       <h2>Resoconto finale dello spreco</h2>
       <div class="final-total" id="fr-total">$0</div>
       <div class="sub" id="fr-sub" style="color:var(--text-dim)">polverizzati in 0 livelli</div>
@@ -330,11 +362,13 @@
       <div style="margin-top:26px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
         <button class="btn-primary" id="btn-replay">Rigioca da capo</button>
       </div>
-      <p class="disclaimer" style="margin-top:18px;">Cifre e paragoni sono semplificati e scherzosi, pensati per il gioco — non sono dati economici reali.</p>
+      <p class="disclaimer" style="margin-top:18px;">Cifre e paragoni sono semplificati e scherzosi, pensati per il gioco: non sono dati economici reali.</p>
     </div>
   </section>
 
   <div class="floaters" id="floaters"></div>
+  <div class="event-banner" id="event-banner"></div>
+  <div class="modal-overlay" id="quiz-overlay"><div class="modal-box" id="quiz-box"></div></div>
 </div>
 <canvas id="confetti"></canvas>
 
@@ -342,80 +376,175 @@
 (function(){
 "use strict";
 
-/* ---------------- DATI ---------------- */
-
 const BILLIONAIRES = [
-  {name:"Michael Dell", biz:"Dell Technologies", worth:25e9, emoji:"💻", quip:"\"Ho costruito computer, ora proviamo a smontare il mio conto in banca.\""},
-  {name:"Giovanni Ferrero", biz:"Ferrero — Nutella & co.", worth:30e9, emoji:"🍫", quip:"\"Dolce la vita, dolce anche il patrimonio da far sparire.\""},
-  {name:"Jacqueline Mars", biz:"Mars Inc.", worth:38e9, emoji:"🍬", quip:"\"M&M's a parte, qui si parla di miliardi veri.\""},
-  {name:"Zhang Yiming", biz:"ByteDance / TikTok", worth:45e9, emoji:"📱", quip:"\"Il mio patrimonio scorre più veloce di un feed infinito.\""},
-  {name:"Charles Koch", biz:"Koch Industries", worth:52e9, emoji:"🏭", quip:"\"Industria pesante, portafoglio ancora più pesante.\""},
-  {name:"Phil Knight", biz:"Nike", worth:60e9, emoji:"👟", quip:"\"Just spend it.\""},
-  {name:"Michael Bloomberg", biz:"Bloomberg LP", worth:68e9, emoji:"📊", quip:"\"I numeri sono la mia passione. Ora devi farli scendere a zero.\""},
-  {name:"Carlos Slim", biz:"Grupo Carso", worth:78e9, emoji:"📡", quip:"\"Dalle telecomunicazioni ai tuoi acquisti: tutto collegato.\""},
-  {name:"Amancio Ortega", biz:"Zara / Inditex", worth:90e9, emoji:"👔", quip:"\"Nel mio impero la moda cambia ogni due settimane. Il conto, molto meno.\""},
-  {name:"Françoise Bettencourt Meyers", biz:"L'Oréal", worth:100e9, emoji:"💄", quip:"\"Perché io valgo... novanta miliardi in più del livello scorso.\""},
-  {name:"Steve Ballmer", biz:"Ex-Microsoft / LA Clippers", worth:115e9, emoji:"🏀", quip:"\"DEVELOPERS! DEVELOPERS! Ora SPENDERS! SPENDERS!\""},
-  {name:"Mukesh Ambani", biz:"Reliance Industries", worth:130e9, emoji:"🛢️", quip:"\"Dall'energia all'energia di spesa: cambia poco.\""},
-  {name:"Warren Buffett", biz:"Berkshire Hathaway", worth:145e9, emoji:"📈", quip:"\"Di solito investo a lungo termine. Oggi fa eccezione: hai 5 minuti.\""},
-  {name:"Sergey Brin", biz:"Google / Alphabet", worth:160e9, emoji:"🔍", quip:"\"Cerca 'come spendere 160 miliardi' — zero risultati utili.\""},
-  {name:"Larry Page", biz:"Google / Alphabet", worth:175e9, emoji:"🌐", quip:"\"Ho indicizzato il web. Indicizza tu i miei acquisti.\""},
-  {name:"Bill Gates", biz:"Microsoft / Fondazione Gates", worth:190e9, emoji:"🪟", quip:"\"640 miliardi dovrebbero bastare a chiunque. A me no.\""},
-  {name:"Larry Ellison", biz:"Oracle", worth:210e9, emoji:"☁️", quip:"\"Ho un'isola alle Hawaii. Vediamo cos'altro si può comprare.\""},
-  {name:"Mark Zuckerberg", biz:"Meta", worth:230e9, emoji:"👓", quip:"\"Benvenuto nel metaverso dello spreco.\""},
-  {name:"Jeff Bezos", biz:"Amazon / Blue Origin", worth:260e9, emoji:"📦", quip:"\"Consegna in giornata: il tuo patrimonio, azzerato.\""},
-  {name:"Elon Musk", biz:"Tesla / SpaceX / X", worth:400e9, emoji:"🚀", boss:true, quip:"\"Il patrimonio più grande della storia. Buona fortuna a spenderlo tutto.\""},
+  {name:"Michael Dell", biz:"Dell Technologies, computer", brand:"DELL", worth:25e9, color:"#4f8cff",
+   quip:"\"Ho costruito computer, ora proviamo a smontare il mio conto in banca.\"",
+   signature:"Server farm Dell PowerEdge personalizzata"},
+  {name:"Giovanni Ferrero", biz:"Ferrero, cioccolato e Nutella", brand:"FERRERO", worth:30e9, color:"#8b5a2b",
+   quip:"\"Dolce la vita, dolce anche il patrimonio da far sparire.\"",
+   signature:"Fontana di Nutella a cielo aperto"},
+  {name:"Jacqueline Mars", biz:"Mars Inc, dolciumi", brand:"MARS", worth:38e9, color:"#ff6fa8",
+   quip:"\"M&M's a parte, qui si parla di miliardi veri.\"",
+   signature:"Fabbrica di M&M's a grandezza naturale"},
+  {name:"Zhang Yiming", biz:"ByteDance, TikTok", brand:"TIKTOK", worth:45e9, color:"#2de3c4",
+   quip:"\"Il mio patrimonio scorre piu veloce di un feed infinito.\"",
+   signature:"Algoritmo di raccomandazione tutto per te"},
+  {name:"Charles Koch", biz:"Koch Industries, industria", brand:"KOCH", worth:52e9, color:"#b0b0b0",
+   quip:"\"Industria pesante, portafoglio ancora piu pesante.\"",
+   signature:"Raffineria privata Koch Industries"},
+  {name:"Phil Knight", biz:"Nike", brand:"NIKE", worth:60e9, color:"#ff8a3d",
+   quip:"\"Just spend it.\"",
+   signature:"Nike su misura placcate in oro"},
+  {name:"Michael Bloomberg", biz:"Bloomberg LP, finanza", brand:"BLOOMBERG", worth:68e9, color:"#3dd6ff",
+   quip:"\"I numeri sono la mia passione. Ora devi farli scendere a zero.\"",
+   signature:"Terminale Bloomberg installato in salotto"},
+  {name:"Carlos Slim", biz:"Grupo Carso, telecomunicazioni", brand:"CARSO", worth:78e9, color:"#ffd76a",
+   quip:"\"Dalle telecomunicazioni ai tuoi acquisti: tutto collegato.\"",
+   signature:"Rete telefonica di un intero paese"},
+  {name:"Amancio Ortega", biz:"Zara, Inditex", brand:"ZARA", worth:90e9, color:"#9aa3c9",
+   quip:"\"Nel mio impero la moda cambia ogni due settimane. Il conto, molto meno.\"",
+   signature:"Centro commerciale Zara tutto per te"},
+  {name:"Francoise Bettencourt Meyers", biz:"L'Oreal", brand:"L'OREAL", worth:100e9, color:"#ff5d9e",
+   quip:"\"Perche io valgo. Novanta miliardi in piu del livello scorso.\"",
+   signature:"Linea di cosmetici L'Oreal a tuo nome"},
+  {name:"Steve Ballmer", biz:"Ex Microsoft, LA Clippers", brand:"CLIPPERS", worth:115e9, color:"#ff7a3d",
+   quip:"\"DEVELOPERS! DEVELOPERS! Ora SPENDERS! SPENDERS!\"",
+   signature:"Los Angeles Clippers al completo"},
+  {name:"Mukesh Ambani", biz:"Reliance Industries", brand:"RELIANCE", worth:130e9, color:"#2ecc71",
+   quip:"\"Dall'energia all'energia di spesa: cambia poco.\"",
+   signature:"Cisterna di petrolio Reliance"},
+  {name:"Warren Buffett", biz:"Berkshire Hathaway", brand:"BERKSHIRE", worth:145e9, color:"#8c6bff",
+   quip:"\"Di solito investo a lungo termine. Oggi fa eccezione: hai 5 minuti.\"",
+   signature:"Lezione di investimento da record"},
+  {name:"Sergey Brin", biz:"Google, Alphabet", brand:"GOOGLE", worth:160e9, color:"#4f8cff",
+   quip:"\"Cerca come spendere 160 miliardi: zero risultati utili.\"",
+   signature:"Algoritmo di ricerca di Google in esclusiva"},
+  {name:"Larry Page", biz:"Google, Alphabet", brand:"GOOGLE", worth:175e9, color:"#30e3ca",
+   quip:"\"Ho indicizzato il web. Indicizza tu i miei acquisti.\"",
+   signature:"Satellite Google Earth puntato su di te"},
+  {name:"Bill Gates", biz:"Microsoft, Fondazione Gates", brand:"MICROSOFT", worth:190e9, color:"#4f8cff",
+   quip:"\"640 miliardi dovrebbero bastare a chiunque. A me no.\"",
+   signature:"Sistema operativo scritto apposta per te"},
+  {name:"Larry Ellison", biz:"Oracle", brand:"ORACLE", worth:210e9, color:"#ff5d73",
+   quip:"\"Ho gia un'isola alle Hawaii. Vediamo cos'altro si puo comprare.\"",
+   signature:"Database Oracle dedicato ai tuoi capricci"},
+  {name:"Mark Zuckerberg", biz:"Meta", brand:"META", worth:230e9, color:"#4f8cff",
+   quip:"\"Benvenuto nel metaverso dello spreco.\"",
+   signature:"Metaverso personale firmato Meta"},
+  {name:"Jeff Bezos", biz:"Amazon, Blue Origin", brand:"AMAZON", worth:260e9, color:"#ff9900",
+   quip:"\"Consegna in giornata: il tuo patrimonio, azzerato.\"",
+   signature:"Capannone Amazon pieno di pacchi a tua scelta"},
+  {name:"Elon Musk", biz:"Tesla, SpaceX, X", brand:"TESLA", worth:400e9, color:"#ffcf4d", boss:true,
+   quip:"\"Il patrimonio piu grande della storia. Buona fortuna a spenderlo tutto.\"",
+   signature:"Biglietto di sola andata su Marte"},
 ];
 
 const ITEMS = [
-  {id:'watch',       name:'Orologio raro',               emoji:'⌚', price:5e6,    max:150, cat:'Lusso'},
-  {id:'car',         name:'Auto sportiva',                emoji:'🏎️', price:3e6,    max:200, cat:'Veicoli'},
-  {id:'fountain',    name:'Fontana di champagne (1 anno)',emoji:'🍾', price:8e6,    max:60,  cat:'Stravaganze'},
-  {id:'cruise',      name:'Giro del mondo in crociera',   emoji:'🛳️', price:12e6,   max:80,  cat:'Esperienze'},
-  {id:'villa',       name:'Villa di lusso',                emoji:'🏡', price:30e6,   max:150, cat:'Immobili'},
-  {id:'heli',        name:'Elicottero privato',            emoji:'🚁', price:15e6,   max:100, cat:'Veicoli'},
-  {id:'pizza',       name:'Milione di pizze nel mondo',    emoji:'🍕', price:20e6,   max:40,  cat:'Stravaganze'},
-  {id:'concert',     name:'Concerto privato di una superstar', emoji:'🎤', price:25e6, max:50, cat:'Esperienze'},
-  {id:'classic',     name:"Collezione di auto d'epoca",   emoji:'🚘', price:60e6,   max:60,  cat:'Veicoli'},
-  {id:'penthouse',   name:'Attico a Manhattan',            emoji:'🏙️', price:80e6,   max:80,  cat:'Immobili'},
-  {id:'castle',      name:'Castello storico',               emoji:'🏰', price:70e6,   max:50,  cat:'Immobili'},
-  {id:'jewel',       name:'Gioiello iconico',               emoji:'💍', price:45e6,   max:60,  cat:'Lusso'},
-  {id:'jet',         name:'Jet privato',                    emoji:'✈️', price:70e6,   max:120, cat:'Veicoli'},
-  {id:'space',       name:'Posto su volo spaziale',         emoji:'🚀', price:55e6,   max:80,  cat:'Esperienze'},
-  {id:'art',         name:"Opera d'arte celebre",           emoji:'🎨', price:130e6,  max:50,  cat:'Lusso'},
-  {id:'island',      name:'Isola privata',                  emoji:'🏝️', price:180e6,  max:60,  cat:'Immobili'},
-  {id:'diamonds',    name:'Collezione di diamanti rari',    emoji:'💎', price:350e6,  max:30,  cat:'Lusso'},
-  {id:'yacht',       name:'Megayacht',                      emoji:'🛥️', price:500e6,  max:60,  cat:'Veicoli'},
-  {id:'foundation',  name:'Fondazione benefica mondiale',   emoji:'❤️', price:600e6,  max:40,  cat:'Beneficenza'},
-  {id:'skyscraper',  name:'Grattacielo personale',          emoji:'🏢', price:1.5e9,  max:20,  cat:'Immobili'},
-  {id:'navy',        name:'Flotta navale privata',          emoji:'🚢', price:2.5e9,  max:20,  cat:'Veicoli'},
-  {id:'cure',        name:'Finanziamento cura di una malattia', emoji:'🧬', price:2e9, max:25, cat:'Beneficenza'},
-  {id:'team',        name:'Quota di una squadra sportiva',  emoji:'🏆', price:4e9,    max:20,  cat:'Business'},
-  {id:'hotel',       name:'Catena alberghiera di lusso',    emoji:'🏨', price:9e9,    max:8,   cat:'Business'},
-  {id:'bank',        name:'Quota di controllo in una banca',emoji:'🏦', price:15e9,   max:6,   cat:'Business'},
-  {id:'company',     name:'Acquisizione di una grande azienda', emoji:'📈', price:28e9, max:6,  cat:'Business'},
-  {id:'faceisland',  name:'Isola a forma del tuo volto',    emoji:'🗿', price:3e9,    max:1,   cat:'Stravaganze'},
+  {id:'watch',      name:'Patek Philippe Nautilus in oro',          price:1.5e6, max:400, cat:'Lusso'},
+  {id:'jewel',      name:'Parure di gioielli Harry Winston',        price:20e6,  max:100, cat:'Lusso'},
+  {id:'art',        name:'Quadro di Picasso',                        price:110e6, max:60,  cat:'Lusso'},
+  {id:'diamonds',   name:'Collezione di diamanti Graff',             price:300e6, max:30,  cat:'Lusso'},
+  {id:'car',        name:'Ferrari SF90 Stradale',                     price:1.1e6, max:400, cat:'Veicoli'},
+  {id:'classic',    name:"Collezione di Ferrari d'epoca",            price:70e6,  max:30,  cat:'Veicoli'},
+  {id:'heli',       name:'Elicottero Airbus H160',                    price:15e6,  max:100, cat:'Veicoli'},
+  {id:'jet',        name:'Jet privato Gulfstream G700',               price:75e6,  max:120, cat:'Veicoli'},
+  {id:'yacht',      name:'Megayacht firmato Lurssen',                 price:500e6, max:60,  cat:'Veicoli'},
+  {id:'navy',       name:'Flotta cargo privata',                      price:2.5e9, max:20,  cat:'Veicoli'},
+  {id:'villa',      name:'Villa extra lusso a Beverly Hills',         price:90e6,  max:60,  cat:'Immobili'},
+  {id:'penthouse',  name:'Attico firmato Four Seasons a Manhattan',   price:60e6,  max:80,  cat:'Immobili'},
+  {id:'castle',     name:'Castello scozzese del XVI secolo',          price:35e6,  max:40,  cat:'Immobili'},
+  {id:'island',     name:'Isola privata alle Bahamas',                price:150e6, max:50,  cat:'Immobili'},
+  {id:'skyscraper', name:'Grattacielo con il tuo nome a Dubai',       price:1.2e9, max:15,  cat:'Immobili'},
+  {id:'cruise',     name:'Giro del mondo sulla Queen Mary 2',         price:10e6,  max:100, cat:'Esperienze'},
+  {id:'concert',    name:'Concerto privato di una popstar internazionale', price:25e6, max:50, cat:'Esperienze'},
+  {id:'space',      name:'Volo turistico con Virgin Galactic',        price:55e6,  max:80,  cat:'Esperienze'},
+  {id:'team',       name:'Franchigia sportiva professionistica',     price:6e9,   max:10,  cat:'Business',
+   fact:"Prezzo di riferimento: la vendita dei Boston Celtics nel 2025, circa 6 miliardi di dollari."},
+  {id:'hotel',      name:'Catena alberghiera internazionale',         price:70e9,  max:4,   cat:'Business',
+   fact:"Prezzo di riferimento: la capitalizzazione di Marriott International, circa 70 miliardi di dollari."},
+  {id:'bank',       name:"Banca d'affari di Wall Street",             price:190e9, max:2,   cat:'Business',
+   fact:"Prezzo di riferimento: la capitalizzazione di Goldman Sachs, circa 190 miliardi di dollari."},
+  {id:'company',    name:'Azienda tecnologica quotata in borsa',       price:300e9, max:1,   cat:'Business',
+   fact:"Prezzo di riferimento: la capitalizzazione di Netflix, circa 300 miliardi di dollari."},
+  {id:'foundation', name:'Fondazione benefica globale',               price:600e6, max:50,  cat:'Beneficenza'},
+  {id:'cure',       name:'Finanziamento per la cura di una malattia rara', price:2e9, max:30, cat:'Beneficenza'},
+  {id:'fountain',   name:'Fontana di Dom Perignon per un anno',       price:8e6,   max:60,  cat:'Stravaganze'},
+  {id:'pizza',      name:"Milione di pizze Domino's in tutto il mondo", price:20e6, max:40, cat:'Stravaganze'},
+  {id:'faceisland', name:'Isola artificiale a forma del tuo volto',   price:3e9,   max:1,   cat:'Stravaganze'},
 ];
 
-const CATS = ['Tutti','Immobili','Veicoli','Lusso','Esperienze','Business','Beneficenza','Stravaganze'];
-const CAT_COLOR = {Immobili:'#35e0a1',Veicoli:'#4f8cff',Lusso:'#ffcf4d',Esperienze:'#9b7dff',Business:'#ff8a3d',Beneficenza:'#ff5d9e',Stravaganze:'#ff5d73'};
+const CATS = ['Tutti','Esclusivo','Immobili','Veicoli','Lusso','Esperienze','Business','Beneficenza','Stravaganze'];
+const CAT_COLOR = {Esclusivo:'#ffcf4d',Immobili:'#35e0a1',Veicoli:'#4f8cff',Lusso:'#ffcf4d',Esperienze:'#9b7dff',Business:'#ff8a3d',Beneficenza:'#ff5d9e',Stravaganze:'#ff5d73'};
 
-/* ---------------- STATO ---------------- */
-
-const state = {
-  levelIndex: 0,
-  total: 0,
-  remaining: 0,
-  stock: {},
-  cart: {},
-  timerSec: 300,
-  timerHandle: null,
-  activeCat: 'Tutti',
-  history: [], // per livello: {billionaire, success, spentTotal, cart, donated, distinctCats}
-  running: false,
+const BUY_QUIPS = {
+  Immobili: ['Un altro tetto che vedrai forse due settimane l\'anno.','Piu metri quadri, meno motivi per restarci.','La servitu dovra imparare un nuovo indirizzo.'],
+  Veicoli: ['Il garage e gia pieno, ma chi se ne frega.','Consumera piu carburante delle tue buone intenzioni.','Qualcuno dovra pur guidarlo, tu di certo no.'],
+  Lusso: ['Brilla piu del tuo buon senso finanziario.','Un oggetto, mille modi per dimenticartene in un cassetto.','Vale piu di quanto guadagnera in dieci anni chi te lo ha venduto.'],
+  Esperienze: ['Un ricordo che si esaurisce piu in fretta del conto in banca.','Foto, racconto, noia entro una settimana.','Vale ogni centesimo, dicono quelli che non li contano piu.'],
+  Business: ['Ora sei responsabile di migliaia di persone che non conoscerai mai.','I bilanci trimestrali ringraziano, i dipendenti un po meno.','Un asset in piu, uno zero in piu, una preoccupazione in piu per qualcun altro.'],
+  Beneficenza: ['Un gesto nobile, soprattutto se c\'e una foto a ricordarlo.','La buona coscienza non si compra, ma ci si avvicina.','Utile al mondo, utilissimo alla tua immagine.'],
+  Stravaganze: ['Nessuno te lo ha chiesto, ma eccoti qua.','Il buon senso ha lasciato la stanza da un pezzo.','Difficile da spiegare, facile da comprare.'],
+  Esclusivo: ['Pezzo unico, ego pure.','Non ce n\'e un secondo, e meno male.','Un acquisto che racconta chi sei, nel bene e nel male.'],
 };
 
-/* ---------------- UTIL ---------------- */
+const FLAVOR_EVENTS = [
+  'Il tuo commercialista scrive un messaggio pieno di punti esclamativi.',
+  'Un giornalista chiede un commento sulle tue spese. Non rispondere, non hai tempo.',
+  'Qualcuno nel tuo entourage suggerisce di investire con piu giudizio. Ignoralo.',
+  'Le notifiche della banca hanno smesso di avere senso ore fa.',
+  'Un parente lontano si fa sentire proprio ora. Che coincidenza.',
+];
+
+const GATE_THRESHOLD = 1e9;
+
+const GENERIC_QUIZ = [
+  {q:"Quale tra questi NON e un vero modo per diversificare un patrimonio?", opts:["Immobili in piu paesi","Azioni di piu settori","Tenere tutto in contanti sotto il materasso"], correct:2},
+  {q:"Quanti zeri ha un miliardo in notazione standard?", opts:["6","9","12"], correct:1},
+  {q:"Che cos'e un hedge fund, in parole povere?", opts:["Un fondo di investimento con strategie speculative e di copertura","Una siepe decorativa per ville di lusso","Un tipo di assicurazione sulla vita"], correct:0},
+  {q:"Cosa significa la sigla IPO in finanza?", opts:["Offerta pubblica iniziale","Imposta sul patrimonio onnicomprensiva","Indice dei prezzi operativi"], correct:0},
+  {q:"Un miliardo di secondi corrisponde approssimativamente a...", opts:["31 anni","3 anni","316 anni"], correct:0},
+  {q:"Cosa indica il termine market cap?", opts:["Il valore totale di mercato di un'azienda quotata","Il tetto massimo di spesa pubblicitaria","Un cappello da indossare in borsa"], correct:0},
+  {q:"Quale di questi NON e una materia prima scambiata sui mercati finanziari?", opts:["Petrolio","Oro","Yacht"], correct:2},
+  {q:"Che cosa misura il PIL di un paese?", opts:["Il valore di beni e servizi prodotti in un anno","Il numero di miliardari residenti","Il patrimonio del capo di stato"], correct:0},
+  {q:"Cosa succede, in genere, al prezzo di un'azione quando una grande acquisizione viene annunciata?", opts:["Puo salire o scendere secondo le condizioni","Resta sempre identico per legge","Raddoppia sempre entro un'ora"], correct:0},
+  {q:"Che cos'e una polizza assicurativa su un bene di lusso?", opts:["Una copertura contro danni o furti","Un prestito garantito dallo stesso bene","Una tassa di importazione"], correct:0},
+];
+
+const ITEM_QUIZ = {
+  hotel: [
+    {q:"In che settore opera Marriott International?", opts:["Ospitalita e hotel","Estrazione petrolifera","Telecomunicazioni"], correct:0},
+    {q:"Marriott gestisce un unico marchio in tutto il mondo?", opts:["Falso, possiede diversi marchi alberghieri","Vero, un marchio unico"], correct:0},
+    {q:"Marriott International ha sede negli Stati Uniti?", opts:["Vero","Falso"], correct:0},
+  ],
+  bank: [
+    {q:"Che tipo di istituzione e Goldman Sachs?", opts:["Una banca d'investimento","Una compagnia aerea","Un produttore di automobili"], correct:0},
+    {q:"Dove ha sede Goldman Sachs?", opts:["New York","Tokyo","Londra"], correct:0},
+    {q:"Le banche d'investimento si occupano principalmente di...", opts:["Consulenza finanziaria, fusioni e gestione patrimoniale","Vendita al dettaglio di elettronica","Produzione cinematografica"], correct:0},
+  ],
+  team: [
+    {q:"I Boston Celtics giocano in quale sport?", opts:["Basket (NBA)","Football americano","Baseball"], correct:0},
+    {q:"Negli ultimi anni il valore di vendita delle grandi franchigie sportive USA e...", opts:["Cresciuto costantemente","Rimasto fermo da decenni","Diminuito sempre"], correct:0},
+    {q:"La NBA e un campionato professionistico di quale paese?", opts:["Stati Uniti","Spagna","Brasile"], correct:0},
+  ],
+  company: [
+    {q:"Netflix e principalmente un'azienda di che settore?", opts:["Streaming e intrattenimento","Estrazione mineraria","Settore alimentare"], correct:0},
+    {q:"In che decennio e nata Netflix?", opts:["Anni novanta","Anni duemiladieci","Anni duemilaventi"], correct:0},
+    {q:"Le aziende quotate in borsa pubblicano i risultati finanziari...", opts:["Ogni trimestre","Una volta ogni dieci anni","Mai"], correct:0},
+  ],
+};
+
+const TITLES = {
+  Immobili:'Immobiliarista Compulsivo', Veicoli:'Collezionista di Motori', Lusso:'Feticista del Lusso',
+  Esperienze:'Cacciatore di Ricordi Costosi', Business:'Squalo della Finanza', Beneficenza:'Filantropo di Facciata',
+  Stravaganze:'Genio dello Spreco Creativo', Esclusivo:'Cacciatore di Pezzi Unici',
+};
+
+const state = {
+  levelIndex: 0, total: 0, remaining: 0, stock: {}, cart: {}, levelPrices: {},
+  signatureItem: null, discount: null, donatedAmount: 0, buyQty: '1',
+  timerSec: 300, timerHandle: null, eventHandle: null, activeCat: 'Tutti',
+  history: [], running: false, unlockedItems: new Set(), pendingPurchase: null,
+};
 
 function fmt(n){
   n = Math.round(n);
@@ -423,18 +552,31 @@ function fmt(n){
   if(Math.abs(n) >= 1e6) return '$' + (n/1e6).toLocaleString('it-IT',{maximumFractionDigits:1}) + ' Mln';
   return '$' + n.toLocaleString('it-IT');
 }
-function fmtTime(s){
-  const m = Math.floor(s/60), ss = s%60;
-  return m + ':' + String(ss).padStart(2,'0');
-}
+function fmtTime(s){ const m = Math.floor(s/60), ss = s%60; return m + ':' + String(ss).padStart(2,'0'); }
 function $(id){ return document.getElementById(id); }
-function showScreen(id){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  $(id).classList.add('active');
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); }
+function hexToRgba(hex, a){
+  const h = hex.replace('#','');
+  const r = parseInt(h.substring(0,2),16), g = parseInt(h.substring(2,4),16), b = parseInt(h.substring(4,6),16);
+  return 'rgba('+r+','+g+','+b+','+a+')';
 }
-function itemById(id){ return ITEMS.find(i=>i.id===id); }
+function setAvatar(el, brand, color){
+  el.textContent = brand;
+  const big = el.classList.contains('big-avatar');
+  const len = brand.replace(/[^A-Za-z]/g,'').length;
+  const size = big
+    ? (len<=4 ? '1.6rem' : len<=6 ? '1.25rem' : len<=8 ? '1rem' : '0.82rem')
+    : (len<=4 ? '0.68rem' : len<=6 ? '0.54rem' : len<=8 ? '0.45rem' : '0.38rem');
+  el.style.fontSize = size;
+  el.style.borderColor = color;
+  el.style.color = color;
+  el.style.background = hexToRgba(color, 0.14);
+}
 
-/* piccolo audio feedback, nessun asset esterno */
+function getLevelItems(){ return state.signatureItem ? ITEMS.concat([state.signatureItem]) : ITEMS.slice(); }
+function findItemDef(id){ if(id==='signature') return state.signatureItem; return ITEMS.find(i=>i.id===id); }
+
 let actx;
 function beep(freq, dur, type, vol){
   try{
@@ -451,8 +593,8 @@ function beep(freq, dur, type, vol){
 function sndBuy(){ beep(880,0.08,'triangle',0.045); }
 function sndWin(){ beep(523,0.12,'sine',0.06); setTimeout(()=>beep(784,0.18,'sine',0.06),110); setTimeout(()=>beep(1046,0.22,'sine',0.07),230); }
 function sndFail(){ beep(220,0.3,'sawtooth',0.05); setTimeout(()=>beep(140,0.4,'sawtooth',0.05),140); }
+function sndEvent(){ beep(660,0.1,'square',0.03); }
 
-/* ---------------- CONFETTI ---------------- */
 const confettiCanvas = $('confetti');
 const cctx = confettiCanvas.getContext('2d');
 let confettiParticles = [];
@@ -463,15 +605,9 @@ function burstConfetti(){
   const colors = ['#ffcf4d','#35e0a1','#9b7dff','#ff5d9e','#4f8cff'];
   for(let i=0;i<110;i++){
     confettiParticles.push({
-      x: innerWidth/2 + (Math.random()-0.5)*innerWidth*0.6,
-      y: -20 - Math.random()*80,
-      vx: (Math.random()-0.5)*3,
-      vy: 2 + Math.random()*4,
-      size: 5 + Math.random()*6,
-      color: colors[(Math.random()*colors.length)|0],
-      rot: Math.random()*360,
-      vr: (Math.random()-0.5)*10,
-      life: 0
+      x: innerWidth/2 + (Math.random()-0.5)*innerWidth*0.6, y: -20 - Math.random()*80,
+      vx: (Math.random()-0.5)*3, vy: 2 + Math.random()*4, size: 5 + Math.random()*6,
+      color: colors[(Math.random()*colors.length)|0], rot: Math.random()*360, vr: (Math.random()-0.5)*10, life: 0
     });
   }
   if(!confettiRunning) runConfetti();
@@ -482,37 +618,33 @@ function runConfetti(){
   cctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
   confettiParticles.forEach(p=>{
     p.x+=p.vx; p.y+=p.vy; p.vy+=0.04; p.rot+=p.vr; p.life++;
-    cctx.save();
-    cctx.translate(p.x,p.y); cctx.rotate(p.rot*Math.PI/180);
-    cctx.fillStyle = p.color;
-    cctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+    cctx.save(); cctx.translate(p.x,p.y); cctx.rotate(p.rot*Math.PI/180);
+    cctx.fillStyle = p.color; cctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
     cctx.restore();
   });
   confettiParticles = confettiParticles.filter(p=>p.y < innerHeight+40 && p.life < 420);
-  if(confettiParticles.length){
-    requestAnimationFrame(runConfetti);
-  } else {
-    confettiRunning = false;
-  }
+  if(confettiParticles.length) requestAnimationFrame(runConfetti); else confettiRunning = false;
 }
 
 function floatText(txt, x, y, color){
   const el = document.createElement('div');
-  el.className = 'floater';
-  el.textContent = txt;
+  el.className = 'floater'; el.textContent = txt;
   el.style.left = x+'px'; el.style.top = y+'px';
   if(color) el.style.color = color;
   $('floaters').appendChild(el);
   setTimeout(()=>el.remove(), 1000);
 }
 
-/* ---------------- FLOW ---------------- */
-
-function startGame(){
-  state.levelIndex = 0;
-  state.history = [];
-  showLevelIntro();
+let bannerTimeout;
+function showEventBanner(text, kind){
+  const el = $('event-banner');
+  el.textContent = text;
+  el.className = 'event-banner show ' + (kind||'');
+  clearTimeout(bannerTimeout);
+  bannerTimeout = setTimeout(()=> el.classList.remove('show'), 4200);
 }
+
+function startGame(){ state.levelIndex = 0; state.history = []; showLevelIntro(); }
 
 function renderLevelTrail(){
   const el = $('level-trail'); el.innerHTML='';
@@ -527,16 +659,26 @@ function showLevelIntro(){
   const b = BILLIONAIRES[state.levelIndex];
   renderLevelTrail();
   $('li-tag').textContent = 'Livello ' + (state.levelIndex+1) + ' di ' + BILLIONAIRES.length;
-  $('li-boss-banner').innerHTML = b.boss ? '<div class="boss-banner">👑 BOSS FINALE</div>' : '';
+  $('li-boss-banner').innerHTML = b.boss ? '<div class="boss-banner">Boss finale</div>' : '';
   const av = $('li-avatar');
-  av.textContent = b.emoji;
+  setAvatar(av, b.brand, b.color);
   av.classList.toggle('boss', !!b.boss);
   $('li-name').textContent = b.name;
   $('li-biz').textContent = b.biz;
   $('li-worth').textContent = fmt(b.worth);
   $('li-quip').textContent = b.quip;
-  $('btn-golevel').textContent = b.boss ? 'Affronta il boss finale!' : 'Via! Il cronometro parte';
+  $('btn-golevel').textContent = b.boss ? 'Affronta il boss finale' : 'Via! Il cronometro parte';
   showScreen('screen-levelintro');
+}
+
+function buildQtyButtons(){
+  document.querySelectorAll('#qty-selector .qty-btn').forEach(btn=>{
+    btn.onclick = ()=>{
+      state.buyQty = btn.dataset.q;
+      document.querySelectorAll('#qty-selector .qty-btn').forEach(b=>b.classList.toggle('active', b===btn));
+      refreshVisibleCards();
+    };
+  });
 }
 
 function buildCatTabs(){
@@ -554,40 +696,65 @@ function startLevel(){
   const b = BILLIONAIRES[state.levelIndex];
   state.total = b.worth;
   state.remaining = b.worth;
-  state.stock = {}; ITEMS.forEach(i=> state.stock[i.id] = i.max);
+  state.donatedAmount = 0;
   state.cart = {};
-  state.timerSec = 300;
+  state.discount = null;
+  state.buyQty = '1';
   state.activeCat = 'Tutti';
+  state.unlockedItems = new Set();
+  state.pendingPurchase = null;
+  closeQuiz();
+  state.timerSec = 300;
   state.running = true;
 
-  $('g-avatar').textContent = b.emoji;
-  $('g-name').textContent = b.name;
-  $('g-lvl').textContent = 'Livello ' + (state.levelIndex+1) + '/' + BILLIONAIRES.length + (b.boss ? ' · 👑 BOSS' : '');
-  $('g-feed').innerHTML = '<div class="feed-empty">Ancora nessun acquisto... inizia a spendere!</div>';
+  state.signatureItem = {id:'signature', name:b.signature, cat:'Esclusivo', max:1};
+  state.levelPrices = {};
+  ITEMS.forEach(i=>{ state.levelPrices[i.id] = Math.round(i.price*(0.9+Math.random()*0.2)/1000)*1000; });
+  state.levelPrices['signature'] = Math.max(1e7, Math.round(b.worth*0.06/1e8)*1e8);
+  state.stock = {}; ITEMS.forEach(i=> state.stock[i.id] = i.max); state.stock['signature'] = 1;
 
+  const av = $('g-avatar'); setAvatar(av, b.brand, b.color);
+  $('g-name').textContent = b.name;
+  $('g-lvl').textContent = 'Livello ' + (state.levelIndex+1) + '/' + BILLIONAIRES.length + (b.boss ? ' (boss)' : '');
+  $('g-feed').innerHTML = '<div class="feed-empty">Ancora nessun acquisto. Inizia a spendere.</div>';
+
+  document.querySelectorAll('#qty-selector .qty-btn').forEach(b=>b.classList.toggle('active', b.dataset.q==='1'));
+  buildQtyButtons();
   buildCatTabs();
   renderGrid();
   updateHeader();
 
   clearInterval(state.timerHandle);
   state.timerHandle = setInterval(tick, 1000);
+  scheduleNextEvent();
   showScreen('screen-game');
 }
 
 function tick(){
   if(!state.running) return;
   state.timerSec--;
+  if(state.discount && state.timerSec <= state.discount.endSec){ state.discount = null; refreshVisibleCards(); }
   updateHeader();
-  if(state.timerSec <= 0){
-    clearInterval(state.timerHandle);
-    endLevel(false);
-  }
+  if(state.timerSec <= 0){ endLevel(false); }
 }
 
-function donateEligible(){
-  // si può donare solo gli "spiccioli": non è una scorciatoia per saltare lo shopping
-  return state.remaining > 0 && state.remaining <= state.total * 0.05;
+function effectivePrice(item){
+  const base = state.levelPrices[item.id] != null ? state.levelPrices[item.id] : item.price;
+  if(state.discount && state.discount.cat === item.cat && state.timerSec > state.discount.endSec){
+    return Math.round(base*0.8);
+  }
+  return base;
 }
+function computeBuyQty(item){
+  const unit = effectivePrice(item);
+  if(unit<=0) return 0;
+  const stock = state.stock[item.id] || 0;
+  const reqQty = state.buyQty === 'max' ? Infinity : Number(state.buyQty);
+  const affordable = Math.floor(state.remaining/unit);
+  return Math.max(0, Math.min(reqQty, stock, affordable));
+}
+
+function donateEligible(){ return state.remaining > 0 && state.remaining <= state.total * 0.05; }
 
 function updateHeader(){
   $('g-timer').textContent = fmtTime(Math.max(0,state.timerSec));
@@ -602,119 +769,271 @@ function updateHeader(){
   db.disabled = !eligible;
 }
 
+function cardMarkup(item){
+  const qty = computeBuyQty(item);
+  const owned = state.cart[item.id];
+  const soldOut = (state.stock[item.id]||0) <= 0;
+  return '<div class="item-card'+(soldOut?' soldout':'')+(item.cat==='Esclusivo'?' exclusive':'')+'" id="card-'+item.id+'" style="--cat-color:'+CAT_COLOR[item.cat]+'">'
+    + (owned&&owned.qty>0 ? '<div class="owned">x'+owned.qty+'</div>' : '')
+    + '<div class="nm">'+item.name+'</div>'
+    + (item.fact ? '<div class="fact">'+item.fact+'</div>' : '')
+    + '<div class="pr">'+fmt(effectivePrice(item))+'</div>'
+    + '<div class="stock">'+(state.stock[item.id]||0)+'/'+item.max+' disponibili</div>'
+    + '<button class="buy-btn" '+(qty<=0?'disabled':'')+'>'+(qty<=0?'Esaurito':('Compra'+(qty>1?(' x'+qty):'')))+'</button>'
+    + '</div>';
+}
+
 function renderGrid(){
   const grid = $('g-grid'); grid.innerHTML = '';
-  const list = state.activeCat === 'Tutti' ? ITEMS : ITEMS.filter(i=>i.cat===state.activeCat);
+  const list = state.activeCat === 'Tutti' ? getLevelItems() : getLevelItems().filter(i=>i.cat===state.activeCat);
   list.forEach(item=>{
-    const stock = state.stock[item.id];
-    const owned = state.cart[item.id] || 0;
-    const card = document.createElement('div');
-    card.className = 'item-card' + (stock<=0 ? ' soldout' : '');
-    card.id = 'card-'+item.id;
-    card.innerHTML =
-      (owned>0 ? '<div class="owned">x'+owned+'</div>' : '') +
-      '<div class="emo">'+item.emoji+'</div>' +
-      '<div class="nm">'+item.name+'</div>' +
-      '<div class="pr">'+fmt(item.price)+'</div>' +
-      '<div class="stock">'+stock+'/'+item.max+' disponibili</div>' +
-      '<button class="buy-btn" '+((stock<=0||item.price>state.remaining)?'disabled':'')+'>Compra</button>';
-    card.querySelector('.buy-btn').onclick = ()=>buyItem(item.id, card);
+    const wrap = document.createElement('div');
+    wrap.innerHTML = cardMarkup(item);
+    const card = wrap.firstElementChild;
+    const btn = card.querySelector('.buy-btn');
+    btn.onclick = ()=>buyItem(item.id);
     grid.appendChild(card);
   });
 }
 
-function refreshAffordability(){
-  ITEMS.forEach(item=>{
+function refreshVisibleCards(){
+  const list = state.activeCat === 'Tutti' ? getLevelItems() : getLevelItems().filter(i=>i.cat===state.activeCat);
+  list.forEach(item=>{
     const card = $('card-'+item.id);
     if(!card) return;
-    const stock = state.stock[item.id];
+    const qty = computeBuyQty(item);
+    card.querySelector('.pr').textContent = fmt(effectivePrice(item));
+    card.querySelector('.stock').textContent = (state.stock[item.id]||0)+'/'+item.max+' disponibili';
     const btn = card.querySelector('.buy-btn');
-    btn.disabled = stock<=0 || item.price>state.remaining;
-    card.classList.toggle('soldout', stock<=0);
+    btn.disabled = qty<=0;
+    btn.textContent = qty<=0 ? 'Esaurito' : ('Compra'+(qty>1?(' x'+qty):''));
+    card.classList.toggle('soldout', (state.stock[item.id]||0)<=0);
+    const owned = state.cart[item.id];
+    let badge = card.querySelector('.owned');
+    if(owned && owned.qty>0){
+      if(!badge){ badge = document.createElement('div'); badge.className='owned'; card.prepend(badge); }
+      badge.textContent = 'x'+owned.qty;
+    } else if(badge){ badge.remove(); }
   });
 }
 
-function buyItem(id, cardEl){
-  if(!state.running) return;
-  const item = itemById(id);
-  if(state.stock[id] <= 0 || item.price > state.remaining) return;
+function addFeedEntry(item, qty, spent){
+  const feed = $('g-feed');
+  if(feed.querySelector('.feed-empty')) feed.innerHTML = '';
+  const line = pick(BUY_QUIPS[item.cat] || ['Un altro acquisto, un altro zero che sparisce.']);
+  const row = document.createElement('div');
+  row.className = 'feed-item';
+  row.innerHTML = '<div class="fn"><span>'+item.name+(qty>1?' x'+qty:'')+'</span><span class="fp">'+fmt(spent)+'</span></div><div class="fq">'+line+'</div>';
+  feed.prepend(row);
+  while(feed.children.length>40) feed.removeChild(feed.lastChild);
+}
 
-  state.stock[id]--;
-  state.cart[id] = (state.cart[id]||0) + 1;
-  state.remaining -= item.price;
+function isGated(item){ return effectivePrice(item) >= GATE_THRESHOLD && !state.unlockedItems.has(item.id); }
+
+function shuffleSample(arr, n){
+  const copy = arr.slice();
+  for(let i=copy.length-1; i>0; i--){ const j = Math.floor(Math.random()*(i+1)); const t=copy[i]; copy[i]=copy[j]; copy[j]=t; }
+  return copy.slice(0, Math.min(n, copy.length));
+}
+function getQuizQuestions(id){
+  const bank = ITEM_QUIZ[id];
+  if(bank && bank.length>=3) return shuffleSample(bank, 3);
+  return shuffleSample(GENERIC_QUIZ, 3);
+}
+
+function buyItem(id){
+  if(!state.running) return;
+  const item = findItemDef(id);
+  if(!item) return;
+  const qty = computeBuyQty(item);
+  if(qty<=0) return;
+  const unit = effectivePrice(item);
+  if(isGated(item)){ openQuiz(item, qty, unit); return; }
+  executePurchase(item, qty, unit);
+}
+
+function executePurchase(item, qty, unit){
+  const spent = unit*qty;
+  const id = item.id;
+  state.stock[id] -= qty;
+  state.remaining -= spent;
+  if(!state.cart[id]) state.cart[id] = {qty:0, spent:0, name:item.name, cat:item.cat};
+  state.cart[id].qty += qty;
+  state.cart[id].spent += spent;
 
   sndBuy();
   updateHeader();
+  refreshVisibleCards();
 
-  const badge = cardEl.querySelector('.owned');
-  if(badge){ badge.textContent = 'x'+state.cart[id]; }
-  else {
-    const b = document.createElement('div');
-    b.className='owned'; b.textContent='x'+state.cart[id];
-    cardEl.prepend(b);
+  const card = $('card-'+id);
+  if(card){
+    card.classList.remove('pulse'); void card.offsetWidth; card.classList.add('pulse');
+    const rect = card.getBoundingClientRect();
+    floatText('-'+fmt(spent), rect.left + rect.width/2 - 30, rect.top, 'var(--green)');
   }
-  cardEl.classList.remove('pulse'); void cardEl.offsetWidth; cardEl.classList.add('pulse');
-  refreshAffordability();
+  addFeedEntry(item, qty, spent);
 
-  const rect = cardEl.getBoundingClientRect();
-  floatText('-'+fmt(item.price), rect.left + rect.width/2 - 30, rect.top, 'var(--green)');
+  if(state.remaining <= 0){ state.remaining = 0; endLevel(true); }
+}
 
-  const feed = $('g-feed');
-  if(feed.querySelector('.feed-empty')) feed.innerHTML = '';
-  const row = document.createElement('div');
-  row.className = 'feed-item';
-  row.innerHTML = '<span class="fe">'+item.emoji+'</span><span class="fn">'+item.name+'</span><span class="fp">-'+fmt(item.price)+'</span>';
-  feed.prepend(row);
+function openQuiz(item, qty, unit){
+  state.pendingPurchase = {id:item.id, qty, unit};
+  renderQuiz(item, getQuizQuestions(item.id), null);
+  $('quiz-overlay').classList.add('show');
+}
 
-  if(state.remaining <= 0){
-    state.remaining = 0;
-    clearInterval(state.timerHandle);
-    endLevel(true);
+function renderQuiz(item, questions, message){
+  const p = state.pendingPurchase;
+  const box = $('quiz-box');
+  let html = '<div class="quiz-intro">Ma sei impazzito? Vuoi comprare <b>'+item.name+'</b> per '+fmt(p.unit)+(p.qty>1?(' a unita, per un totale di '+fmt(p.unit*p.qty)):'')+'? Allora dimostrami che ne capisci qualcosa: rispondi bene ad almeno due domande su tre.</div>';
+  if(message) html += '<div class="quiz-message">'+message+'</div>';
+  questions.forEach((qq,qi)=>{
+    html += '<div class="quiz-q"><div class="quiz-qtext">'+(qi+1)+'. '+qq.q+'</div>';
+    qq.opts.forEach((opt,oi)=>{
+      html += '<label class="quiz-opt"><input type="radio" name="q'+qi+'" value="'+oi+'"> '+opt+'</label>';
+    });
+    html += '</div>';
+  });
+  html += '<div class="quiz-actions"><button class="btn-ghost" id="quiz-cancel">Annulla</button><button class="btn-primary" id="quiz-submit">Rispondi</button></div>';
+  box.innerHTML = html;
+  $('quiz-cancel').onclick = closeQuiz;
+  $('quiz-submit').onclick = ()=>submitQuiz(item, questions);
+}
+
+function submitQuiz(item, questions){
+  let correct = 0;
+  questions.forEach((qq,qi)=>{
+    const sel = document.querySelector('input[name="q'+qi+'"]:checked');
+    if(sel && Number(sel.value)===qq.correct) correct++;
+  });
+  if(correct>=2){
+    state.unlockedItems.add(item.id);
+    const p = state.pendingPurchase;
+    closeQuiz();
+    executePurchase(item, p.qty, p.unit);
   } else {
-    const stockLeft = state.stock[id];
-    if(stockLeft<=0) renderGrid();
+    renderQuiz(item, getQuizQuestions(item.id), 'Risposte insufficienti ('+correct+' su 3 corrette). Altre domande, stessa pazienza: riprovaci.');
   }
+}
+
+function closeQuiz(){
+  const el = $('quiz-overlay');
+  if(el) el.classList.remove('show');
+  state.pendingPurchase = null;
 }
 
 function donateRest(){
   if(!donateEligible()) return;
-  state.cart['_donated'] = (state.cart['_donated']||0) + state.remaining;
+  state.donatedAmount += state.remaining;
   state.remaining = 0;
-  clearInterval(state.timerHandle);
   sndBuy();
   endLevel(true);
 }
 $('btn-donate').onclick = donateRest;
 
-function distinctCategoriesUsed(cart){
-  const set = new Set();
-  Object.keys(cart).forEach(id=>{
-    if(id==='_donated') return;
-    if((cart[id]||0)>0) set.add(itemById(id).cat);
-  });
-  return set.size;
+function scheduleNextEvent(){
+  clearTimeout(state.eventHandle);
+  if(!state.running) return;
+  const delay = (18 + Math.random()*17) * 1000;
+  state.eventHandle = setTimeout(()=>{
+    if(state.running){ triggerRandomEvent(); scheduleNextEvent(); }
+  }, delay);
 }
 
-function starsFor(cart, success){
-  if(!success) return 0;
-  const donatedBig = (cart['_donated']||0) > state.total*0.5;
-  if(donatedBig) return 1;
-  const n = distinctCategoriesUsed(cart);
-  return Math.max(1, Math.min(5, n));
+function triggerRandomEvent(){
+  const roll = Math.random();
+  if(roll < 0.4) triggerFlashSale();
+  else if(roll < 0.75) triggerRivalBuyer();
+  else triggerFlavorEvent();
+}
+function triggerFlashSale(){
+  const realCats = CATS.filter(c=>c!=='Tutti' && c!=='Esclusivo');
+  const cat = pick(realCats);
+  state.discount = {cat, endSec: Math.max(0, state.timerSec-12)};
+  sndEvent();
+  showEventBanner('Offerta lampo: sconto del 20% su '+cat.toLowerCase()+' per 12 secondi', 'flash');
+  refreshVisibleCards();
+}
+function triggerRivalBuyer(){
+  const candidates = ITEMS.filter(i=> (state.stock[i.id]||0) > 2);
+  if(!candidates.length) return;
+  const item = pick(candidates);
+  const qty = Math.min(state.stock[item.id]-1, 1+Math.floor(Math.random()*4));
+  if(qty<=0) return;
+  state.stock[item.id] -= qty;
+  sndEvent();
+  showEventBanner('Un rivale miliardario si e appena preso '+qty+' unita di '+item.name+'. Ne restano '+state.stock[item.id]+'.', 'rival');
+  refreshVisibleCards();
+}
+function triggerFlavorEvent(){ showEventBanner(pick(FLAVOR_EVENTS), 'flavor'); }
+
+function dotsRating(n, success){
+  if(!success) return '.....';
+  return '\u25cf'.repeat(n) + '\u25cb'.repeat(5-n);
+}
+
+const OPEN_FAST = ['Trecento secondi? Non ti sono serviti nemmeno novanta. Impressionante, o preoccupante.','Hai svuotato tutto cosi in fretta che quasi dispiace per i soldi.','Velocita da trader, cuore da compulsivo.'];
+const OPEN_NORMAL = ['Missione compiuta, con un ritmo quasi ragionevole.','Ci hai messo il tempo giusto per sembrare quasi responsabile.','Un po di pianificazione, molto meno rimorso.'];
+const OPEN_SLOW = ['Arrivato sul filo di lana, ma arrivato.','Hai sudato ogni singolo zero fino all\'ultimo secondo.','Tensione alle stelle per decidere come buttare via miliardi. Capita.'];
+const OPEN_FAIL = ['Il tempo e scaduto e il conto in banca ti guarda ancora in faccia.','Troppi soldi, troppo poco coraggio di spenderli in tempo.','Hai esitato. Il patrimonio no.'];
+const BALANCED_LINES = ['Hai toccato quasi ogni categoria disponibile. Indeciso, o solo molto, molto ricco.','Un po di tutto, come chi non sa dire di no a niente.'];
+const SIGNATURE_LINES = ['Ti sei preso anche il pezzo unico del livello. Perche accontentarsi del necessario.','Non bastava il catalogo normale, dovevi avere anche quello.'];
+const DONATION_LINES = ['Hai donato una fetta enorme in beneficenza. Nobile, o solo privo di idee migliori.','Tanta generosita proprio quando non sapevi piu cosa comprare.'];
+
+function buildRoast(record){
+  const lines = [];
+  if(record.success){
+    if(record.timeUsedSec<=90) lines.push(pick(OPEN_FAST));
+    else if(record.timeUsedSec<=240) lines.push(pick(OPEN_NORMAL));
+    else lines.push(pick(OPEN_SLOW));
+  } else lines.push(pick(OPEN_FAIL));
+
+  if(record.dominantCat && TITLES[record.dominantCat]){
+    const catLineMap = {
+      Immobili:'Hai costruito un piccolo impero immobiliare che userai per due settimane l\'anno, se va bene.',
+      Veicoli:'Un garage che sembra un salone dell\'auto, zero chilometri percorsi col buon senso.',
+      Lusso:'Piu gioielli che amici sinceri, probabilmente.',
+      Esperienze:'Ricordi costosi che racconterai a cena per anni, finche qualcuno non si stanchera di ascoltarli.',
+      Business:'Hai comprato aziende come altri comprano caramelle, con la stessa leggerezza e molto piu danno collaterale.',
+      Beneficenza:'Tanta beneficenza, giusto il tempo che serve per sembrare una brava persona.',
+      Stravaganze:'Hai scelto la stranezza sopra ogni logica. Complimenti per la coerenza.',
+      Esclusivo:'Hai puntato tutto sull\'unicita. Originale, se non altro.',
+    };
+    if(catLineMap[record.dominantCat]) lines.push(catLineMap[record.dominantCat]);
+  }
+  if(record.maxSingleQty>=15) lines.push('Comprare la stessa cosa '+record.maxSingleQty+' volte non e una strategia, e un automatismo.');
+  if(record.distinctCats>=5) lines.push(pick(BALANCED_LINES));
+  if(record.boughtSignature) lines.push(pick(SIGNATURE_LINES));
+  if(record.donated > record.total*0.3) lines.push(pick(DONATION_LINES));
+
+  const title = record.success ? (TITLES[record.dominantCat] || 'Spenditore Anonimo') : 'Indeciso Cronico';
+  return {lines: lines.slice(0,4), title};
 }
 
 function endLevel(success){
   state.running = false;
+  clearInterval(state.timerHandle);
+  clearTimeout(state.eventHandle);
   const b = BILLIONAIRES[state.levelIndex];
   const spentTotal = state.total - state.remaining;
+
+  let dominantCat = null, maxSpent = -1, maxSingleQty = 0;
+  const catSpent = {};
+  Object.values(state.cart).forEach(e=>{
+    catSpent[e.cat] = (catSpent[e.cat]||0) + e.spent;
+    if(e.qty > maxSingleQty) maxSingleQty = e.qty;
+  });
+  Object.keys(catSpent).forEach(c=>{ if(catSpent[c]>maxSpent){ maxSpent=catSpent[c]; dominantCat=c; } });
+
   const record = {
-    billionaire: b,
-    success,
-    spentTotal,
-    total: state.total,
-    cart: Object.assign({}, state.cart),
-    stars: starsFor(state.cart, success),
+    billionaire: b, success, spentTotal, total: state.total,
+    cart: JSON.parse(JSON.stringify(state.cart)),
+    donated: state.donatedAmount,
+    dominantCat, distinctCats: Object.keys(catSpent).length, maxSingleQty,
+    boughtSignature: !!state.cart['signature'],
+    timeUsedSec: 300 - Math.max(0, state.timerSec),
   };
+  record.stars = !success ? 0 : (record.donated > record.total*0.5 ? 1 : Math.max(1, Math.min(5, record.distinctCats)));
   state.history[state.levelIndex] = record;
   showLevelResult(record);
 }
@@ -726,31 +1045,31 @@ function showLevelResult(record){
 
   if(record.success){
     scr.classList.add('success','flash-win');
-    $('lr-badge').textContent = record.billionaire.boss ? '👑' : '🎉';
-    $('lr-title').textContent = record.billionaire.boss ? 'Boss finale sconfitto!' : 'Livello completato!';
+    $('lr-eyebrow').textContent = record.billionaire.boss ? 'Boss sconfitto' : 'Livello superato';
+    $('lr-title').textContent = record.billionaire.boss ? 'Hai svuotato anche il patrimonio piu grande del mondo' : 'Livello completato!';
     sndWin(); burstConfetti();
   } else {
     scr.classList.add('fail','screen-shake','flash-fail');
-    $('lr-badge').textContent = '⏰';
-    $('lr-title').textContent = 'Tempo scaduto!';
+    $('lr-eyebrow').textContent = 'Tempo scaduto';
+    $('lr-title').textContent = 'Non ce l\'hai fatta';
     sndFail();
   }
-  $('lr-stars').textContent = record.success ? '⭐'.repeat(record.stars) + '☆'.repeat(5-record.stars) : '—';
+  $('lr-stars').textContent = dotsRating(record.stars, record.success);
 
   const recap = $('lr-recap');
   let html = '';
-  Object.keys(record.cart).forEach(id=>{
-    if(id==='_donated'){
-      html += '<div class="recap-line"><span>❤️ Donato in beneficenza</span><span>'+fmt(record.cart[id])+'</span></div>';
-    } else {
-      const item = itemById(id);
-      const qty = record.cart[id];
-      html += '<div class="recap-line"><span>'+item.emoji+' '+item.name+' x'+qty+'</span><span>'+fmt(item.price*qty)+'</span></div>';
-    }
+  Object.values(record.cart).forEach(e=>{
+    html += '<div class="recap-line"><span>'+e.name+' x'+e.qty+'</span><span>'+fmt(e.spent)+'</span></div>';
   });
+  if(record.donated>0){
+    html += '<div class="recap-line"><span>Donato in beneficenza</span><span>'+fmt(record.donated)+'</span></div>';
+  }
   if(!html) html = '<div class="recap-line"><span>Nessun acquisto effettuato.</span><span></span></div>';
   html += '<div class="recap-total"><span>'+(record.success?'Totale speso':'Speso prima dello scadere')+'</span><span>'+fmt(record.spentTotal)+' / '+fmt(record.total)+'</span></div>';
   recap.innerHTML = html;
+
+  const roast = buildRoast(record);
+  $('lr-roast').innerHTML = roast.lines.map(l=>'<p>'+l+'</p>').join('') + '<p class="roast-title">Titolo guadagnato: '+roast.title+'</p>';
 
   $('btn-continue').textContent = record.success
     ? (state.levelIndex >= BILLIONAIRES.length-1 ? 'Vedi il resoconto finale' : 'Livello successivo')
@@ -762,88 +1081,64 @@ function showLevelResult(record){
 $('btn-continue').onclick = ()=>{
   const record = state.history[state.levelIndex];
   if(record.success){
-    if(state.levelIndex >= BILLIONAIRES.length-1){
-      showFinalReport();
-    } else {
-      state.levelIndex++;
-      showLevelIntro();
-    }
-  } else {
-    startLevel();
-  }
+    if(state.levelIndex >= BILLIONAIRES.length-1) showFinalReport();
+    else { state.levelIndex++; showLevelIntro(); }
+  } else startLevel();
 };
-
-/* ---------------- RESOCONTO FINALE ---------------- */
 
 function showFinalReport(){
   const completed = state.history.filter(h=>h && h.success);
-  let totalSpent = 0;
+  let totalSpent = 0, totalDonated = 0;
   const catTotals = {}; CATS.forEach(c=>{ if(c!=='Tutti') catTotals[c]=0; });
   const itemCounts = {};
-  let totalDonated = 0;
 
   completed.forEach(rec=>{
-    Object.keys(rec.cart).forEach(id=>{
-      if(id==='_donated'){
-        totalDonated += rec.cart[id];
-        totalSpent += rec.cart[id];
-        return;
-      }
-      const item = itemById(id);
-      const qty = rec.cart[id];
-      totalSpent += item.price*qty;
-      catTotals[item.cat] += item.price*qty;
-      itemCounts[id] = (itemCounts[id]||0) + qty;
+    totalDonated += rec.donated || 0;
+    totalSpent += rec.spentTotal;
+    Object.entries(rec.cart).forEach(([id,e])=>{
+      catTotals[e.cat] = (catTotals[e.cat]||0) + e.spent;
+      if(id!=='signature') itemCounts[id] = (itemCounts[id]||0) + e.qty;
+      else itemCounts['signature'] = (itemCounts['signature']||0) + e.qty;
     });
   });
 
   $('fr-total').textContent = fmt(totalSpent);
   $('fr-sub').textContent = 'polverizzati in ' + completed.length + ' livell' + (completed.length===1?'o':'i') + ' su ' + BILLIONAIRES.length;
 
-  /* fun facts */
-  const villas = itemCounts['villa']||0;
-  const yachts = itemCounts['yacht']||0;
-  const jets = itemCounts['jet']||0;
-  const islands = itemCounts['island']||0;
-  const companies = itemCounts['company']||0;
-  const cars = itemCounts['car']||0;
   const facts = [
-    {v: villas, l:'Ville di lusso acquistate — una piccola cittadina privata'},
-    {v: yachts, l:'Megayacht — una flotta che intasa qualsiasi porto'},
-    {v: jets, l:'Jet privati — più di molte compagnie aeree regionali'},
-    {v: islands, l:'Isole private comprate'},
-    {v: companies, l:'Grandi aziende acquisite'},
-    {v: cars, l:'Auto sportive parcheggiate chissà dove'},
+    {v: itemCounts['villa']||0, l:'Ville a Beverly Hills comprate'},
+    {v: itemCounts['yacht']||0, l:'Megayacht Lurssen acquistati'},
+    {v: itemCounts['jet']||0, l:'Jet Gulfstream parcheggiati chissa dove'},
+    {v: itemCounts['island']||0, l:'Isole private messe da parte'},
+    {v: itemCounts['company']||0, l:'Grandi aziende acquisite'},
+    {v: itemCounts['car']||0, l:'Ferrari comprate su un capriccio'},
+    {v: itemCounts['signature']||0, l:'Pezzi esclusivi collezionati'},
     {v: fmt(totalDonated), l:'Donati in beneficenza'},
   ];
   $('fr-funfacts').innerHTML = facts.map(f=>
     '<div class="funfact"><div class="fv">'+(typeof f.v==='number'?f.v.toLocaleString('it-IT'):f.v)+'</div><div class="fl">'+f.l+'</div></div>'
   ).join('');
 
-  /* categorie */
   const maxCat = Math.max(1, ...Object.values(catTotals));
   $('fr-catchart').innerHTML = Object.keys(catTotals).map(c=>
     '<div class="cat-row"><div class="cl">'+c+'</div><div class="ctrack"><div class="cfill" style="width:'+(catTotals[c]/maxCat*100)+'%; background:'+CAT_COLOR[c]+'"></div></div><div class="cv">'+fmt(catTotals[c])+'</div></div>'
   ).join('');
 
-  /* lista livelli */
   $('fr-levellist').innerHTML = state.history.map((rec,i)=>{
     if(!rec) return '';
-    const b = rec.billionaire;
-    return '<div class="ll-row"><span class="lle">'+b.emoji+'</span><span class="lln">'+(i+1)+'. '+b.name+'</span><span class="lls" style="color:'+(rec.success?'var(--green)':'var(--red)')+'">'+(rec.success?('⭐'.repeat(rec.stars)):'non completato')+'</span></div>';
+    return '<div class="ll-row"><span class="lln">'+(i+1)+'. '+rec.billionaire.name+'</span><span class="lls" style="color:'+(rec.success?'var(--green)':'var(--red)')+'">'+(rec.success?dotsRating(rec.stars,true):'non completato')+'</span></div>';
   }).join('');
 
   if(completed.length === BILLIONAIRES.length) burstConfetti();
   showScreen('screen-final');
 }
 
-/* ---------------- EVENTI GLOBALI ---------------- */
-
 $('btn-start').onclick = startGame;
 $('btn-golevel').onclick = startLevel;
 $('btn-replay').onclick = ()=>{ showScreen('screen-intro'); };
 $('btn-giveup').onclick = ()=>{
   clearInterval(state.timerHandle);
+  clearTimeout(state.eventHandle);
   state.running = false;
   showFinalReport();
 };
