@@ -475,37 +475,193 @@ const BILLIONAIRES = [
 ];
 
 const ITEMS = [
+  // --- LUSSO ---
   {id:'watch',      name:'Patek Philippe Nautilus in oro',          price:1.5e6, max:400, cat:'Lusso'},
   {id:'jewel',      name:'Parure di gioielli Harry Winston',        price:20e6,  max:100, cat:'Lusso'},
   {id:'art',        name:'Quadro di Picasso',                        price:110e6, max:60,  cat:'Lusso'},
   {id:'diamonds',   name:'Collezione di diamanti Graff',             price:300e6, max:30,  cat:'Lusso'},
+  {id:'handbag',    name:"Collezione di borse Hermes Birkin in coccodrillo", price:3e6, max:150, cat:'Lusso'},
+  {id:'wine',       name:'Cantina privata di Romanee-Conti',          price:8e6,   max:80,  cat:'Lusso'},
+  {id:'perfume',    name:'Profumo su misura creato da un naso parigino', price:450e3, max:600, cat:'Lusso'},
+  {id:'suit',       name:'Guardaroba su misura di Savile Row',        price:1.2e6, max:300, cat:'Lusso'},
+  {id:'piano',      name:'Pianoforte a coda Fazioli placcato oro',    price:2.4e6, max:150, cat:'Lusso'},
+  {id:'sculpture',  name:'Scultura di Jeff Koons',                    price:58e6,  max:70,  cat:'Lusso'},
+  {id:'rolexvault', name:'Collezione completa di Rolex vintage',      price:45e6,  max:90,  cat:'Lusso'},
+  {id:'furcoat',    name:"Guardaroba di pellicceria d'alta moda",     price:1.8e6, max:200, cat:'Lusso'},
+  {id:'champagnevault', name:'Scorta a vita di Dom Perignon annata rara', price:12e6, max:80, cat:'Lusso'},
+  {id:'cigarvault', name:'Collezione di sigari cubani invecchiati 40 anni', price:3.6e6, max:120, cat:'Lusso'},
+  {id:'caviarsupply', name:'Fornitura a vita di caviale Almas',       price:6e6,   max:100, cat:'Lusso'},
+  {id:'silverware', name:'Servizio di posate in argento massiccio su misura', price:2.2e6, max:150, cat:'Lusso'},
+  {id:'tapestry',   name:'Arazzo rinascimentale originale',           price:22e6,  max:60,  cat:'Lusso'},
+  {id:'carpet',     name:'Tappeto persiano da museo',                 price:9e6,   max:90,  cat:'Lusso'},
+  {id:'mansionfurniture', name:'Arredamento integrale firmato per una villa', price:14e6, max:100, cat:'Lusso'},
+  {id:'statuegold', name:'Statua in oro massiccio a grandezza naturale', price:26e6, max:50, cat:'Lusso'},
+
+  // --- VEICOLI ---
   {id:'car',        name:'Ferrari SF90 Stradale',                     price:1.1e6, max:400, cat:'Veicoli'},
   {id:'classic',    name:"Collezione di Ferrari d'epoca",            price:70e6,  max:30,  cat:'Veicoli'},
   {id:'heli',       name:'Elicottero Airbus H160',                    price:15e6,  max:100, cat:'Veicoli'},
   {id:'jet',        name:'Jet privato Gulfstream G700',               price:75e6,  max:120, cat:'Veicoli'},
   {id:'yacht',      name:'Megayacht firmato Lurssen',                 price:500e6, max:60,  cat:'Veicoli'},
-  {id:'navy',       name:'Flotta cargo privata',                      price:2.5e9, max:20,  cat:'Veicoli'},
+  {id:'navy',       name:'Flotta cargo privata',                      price:2.5e9, max:20,  cat:'Veicoli',
+   fact:"Prezzo di riferimento: il costo stimato di una piccola flotta cargo oceanica, circa 2,5 miliardi di dollari."},
+  {id:'suvfleet',   name:'Flotta di SUV blindati Range Rover',        price:3.2e6, max:200, cat:'Veicoli'},
+  {id:'bugatti',    name:'Collezione di Bugatti Chiron',               price:42e6,  max:60,  cat:'Veicoli'},
+  {id:'motorcycle', name:'Collezione di superbike da corsa',           price:8e6,   max:150, cat:'Veicoli'},
+  {id:'submarine',  name:'Sottomarino privato di lusso',               price:90e6,  max:50,  cat:'Veicoli'},
+  {id:'trainprivate', name:'Treno privato stile Orient Express',       price:48e6,  max:40,  cat:'Veicoli'},
+  {id:'spacejet',   name:'Jet supersonico ancora in sviluppo',         price:250e6, max:30,  cat:'Veicoli'},
+  {id:'hovercraft', name:'Flotta di hovercraft personalizzati',        price:18e6,  max:70,  cat:'Veicoli'},
+  {id:'tankcollection', name:"Collezione di veicoli militari d'epoca", price:32e6,  max:50,  cat:'Veicoli'},
+  {id:'formulateam', name:'Scuderia di Formula 1',                     price:1.8e9, max:10,  cat:'Veicoli',
+   fact:"Prezzo di riferimento: la valutazione di una scuderia di Formula 1 di media classifica, circa 1,8 miliardi di dollari."},
+  {id:'airlinecharter', name:'Compagnia aerea charter privata',        price:4.5e9, max:12,  cat:'Veicoli',
+   fact:"Prezzo di riferimento: la valutazione di una compagnia aerea charter di medie dimensioni, circa 4,5 miliardi di dollari."},
+  {id:'cruiseline', name:'Flotta di navi da crociera',                 price:6.8e9, max:10,  cat:'Veicoli',
+   fact:"Prezzo di riferimento: la capitalizzazione di una compagnia di crociere di fascia media, circa 6,8 miliardi di dollari."},
+  {id:'tankerfleet', name:'Flotta di superpetroliere',                 price:3.9e9, max:12,  cat:'Veicoli',
+   fact:"Prezzo di riferimento: il valore di mercato di una flotta di superpetroliere, circa 3,9 miliardi di dollari."},
+  {id:'limofleet',  name:'Flotta di limousine storiche Rolls-Royce',   price:24e6,  max:60,  cat:'Veicoli'},
+  {id:'giantdrone', name:'Replica funzionante di un drone gigante sci-fi', price:11e6, max:80, cat:'Veicoli'},
+
+  // --- IMMOBILI ---
   {id:'villa',      name:'Villa extra lusso a Beverly Hills',         price:90e6,  max:60,  cat:'Immobili'},
   {id:'penthouse',  name:'Attico firmato Four Seasons a Manhattan',   price:60e6,  max:80,  cat:'Immobili'},
   {id:'castle',     name:'Castello scozzese del XVI secolo',          price:35e6,  max:40,  cat:'Immobili'},
   {id:'island',     name:'Isola privata alle Bahamas',                price:150e6, max:50,  cat:'Immobili'},
-  {id:'skyscraper', name:'Grattacielo con il tuo nome a Dubai',       price:1.2e9, max:15,  cat:'Immobili'},
+  {id:'skyscraper', name:'Grattacielo con il tuo nome a Dubai',       price:1.2e9, max:15,  cat:'Immobili',
+   fact:"Prezzo di riferimento: il costo di costruzione di un grattacielo di fascia alta a Dubai, circa 1,2 miliardi di dollari."},
+  {id:'ranch',      name:'Ranch sterminato nel Montana',              price:48e6,  max:60,  cat:'Immobili'},
+  {id:'chalet',     name:'Chalet alpino a Gstaad',                    price:38e6,  max:70,  cat:'Immobili'},
+  {id:'vineyard',   name:'Tenuta vinicola in Toscana',                price:55e6,  max:60,  cat:'Immobili'},
+  {id:'safarilodge', name:'Riserva naturale privata con lodge di lusso in Africa', price:42e6, max:50, cat:'Immobili'},
+  {id:'beachresort', name:'Resort esclusivo alle Maldive',             price:220e6, max:40,  cat:'Immobili'},
+  {id:'apartmentblock', name:'Intero palazzo residenziale a Londra',   price:310e6, max:30,  cat:'Immobili'},
+  {id:'skiresort',  name:'Stazione sciistica privata sulle Alpi',      price:480e6, max:25,  cat:'Immobili'},
+  {id:'officetower', name:'Grattacielo per uffici a Manhattan',        price:2.1e9, max:12,  cat:'Immobili',
+   fact:"Prezzo di riferimento: la vendita di un grattacielo per uffici a Manhattan, circa 2,1 miliardi di dollari."},
+  {id:'mallproperty', name:'Centro commerciale di lusso',              price:1.6e9, max:15,  cat:'Immobili',
+   fact:"Prezzo di riferimento: la valutazione di un grande centro commerciale di lusso, circa 1,6 miliardi di dollari."},
+  {id:'stadiumproperty', name:'Stadio sportivo di proprieta',          price:3.4e9, max:10,  cat:'Immobili',
+   fact:"Prezzo di riferimento: il costo di costruzione di uno stadio sportivo moderno, circa 3,4 miliardi di dollari."},
+  {id:'desertoasis', name:'Oasi privata nel deserto arabo',            price:95e6,  max:40,  cat:'Immobili'},
+  {id:'floatingisland', name:'Isola galleggiante artificiale di lusso', price:780e6, max:20, cat:'Immobili'},
+  {id:'lighthouse', name:'Faro riconvertito in residenza extralusso',  price:26e6,  max:50,  cat:'Immobili'},
+  {id:'bunker',     name:'Bunker di lusso sotterraneo anti-apocalisse', price:68e6, max:40,  cat:'Immobili'},
+  {id:'treehouse',  name:'Resort di case sugli alberi di lusso',       price:34e6,  max:60,  cat:'Immobili'},
+
+  // --- ESPERIENZE ---
   {id:'cruise',     name:'Giro del mondo sulla Queen Mary 2',         price:10e6,  max:100, cat:'Esperienze'},
   {id:'concert',    name:'Concerto privato di una popstar internazionale', price:25e6, max:50, cat:'Esperienze'},
   {id:'space',      name:'Volo turistico con Virgin Galactic',        price:55e6,  max:80,  cat:'Esperienze'},
+  {id:'f1season',   name:'Weekend VIP a ogni Gran Premio di una stagione di F1', price:18e6, max:70, cat:'Esperienze'},
+  {id:'worldcupbox', name:'Palco privato ai Mondiali di calcio per un mese', price:32e6, max:50, cat:'Esperienze'},
+  {id:'fashionweekdecade', name:'Prima fila a ogni fashion week del mondo per un decennio', price:14e6, max:80, cat:'Esperienze'},
+  {id:'everestexpedition', name:"Spedizione privata sull'Everest con eliski incluso", price:6e6, max:100, cat:'Esperienze'},
+  {id:'marianatrench', name:'Immersione privata nella fossa delle Marianne', price:9e6, max:80, cat:'Esperienze'},
+  {id:'moonorbit',  name:'Volo orbitale privato intorno alla Luna',    price:180e6, max:30, cat:'Esperienze'},
+  {id:'michelinworldtour', name:'Tour in tutti i ristoranti a tre stelle Michelin del mondo', price:7.5e6, max:90, cat:'Esperienze'},
+  {id:'carnivalrio', name:'Carro e sfilata personale al Carnevale di Rio', price:11e6, max:80, cat:'Esperienze'},
+  {id:'privateolympics', name:'Villaggio olimpico privato durante le Olimpiadi', price:46e6, max:40, cat:'Esperienze'},
+  {id:'operaprivate', name:'Serata inaugurale privata alla Scala con cast a scelta', price:13e6, max:70, cat:'Esperienze'},
+  {id:'privateauction', name:"Asta privata da Sotheby's riservata solo a te", price:21e6, max:60, cat:'Esperienze'},
+  {id:'polarexpedition', name:'Spedizione privata al Polo Sud con base dedicata', price:28e6, max:50, cat:'Esperienze'},
+  {id:'safariphoto', name:'Safari fotografico privato con i migliori naturalisti del mondo', price:8e6, max:90, cat:'Esperienze'},
+  {id:'ownmovie',   name:'Produzione di un film hollywoodiano con te protagonista', price:120e6, max:30, cat:'Esperienze'},
+  {id:'privatefestival', name:'Festival musicale privato con cast internazionale a scelta', price:34e6, max:50, cat:'Esperienze'},
+  {id:'galaseries', name:'Serie di gala di beneficenza organizzati a tuo nome nel mondo', price:16e6, max:70, cat:'Esperienze'},
+  {id:'issspacewalk', name:'Passeggiata spaziale privata sulla Stazione Spaziale', price:310e6, max:20, cat:'Esperienze'},
+
+  // --- BUSINESS ---
+  {id:'unicornstartup', name:'Startup unicorno in fase di espansione', price:800e6, max:15, cat:'Business'},
+  {id:'mediaco',    name:'Casa di produzione cinematografica indipendente', price:450e6, max:20, cat:'Business'},
+  {id:'restaurantchain', name:'Catena di ristoranti stellati su scala globale', price:600e6, max:18, cat:'Business'},
+  {id:'fashionhouse', name:'Maison di moda di lusso emergente',        price:900e6, max:15, cat:'Business'},
+  {id:'newspaper',  name:'Storica testata giornalistica nazionale',    price:1.1e9, max:10, cat:'Business',
+   fact:"Prezzo di riferimento: la vendita del Washington Post nel 2013, circa 250 milioni di dollari, qui rivalutata su scala maggiore."},
   {id:'team',       name:'Franchigia sportiva professionistica',     price:6e9,   max:10,  cat:'Business',
    fact:"Prezzo di riferimento: la vendita dei Boston Celtics nel 2025, circa 6 miliardi di dollari."},
+  {id:'airlinebiz', name:'Compagnia aerea low-cost regionale',        price:2.8e9, max:10, cat:'Business',
+   fact:"Prezzo di riferimento: la capitalizzazione di una compagnia aerea low-cost regionale, circa 2,8 miliardi di dollari."},
+  {id:'miningco',   name:'Societa mineraria di terre rare',           price:9e9,   max:8,  cat:'Business',
+   fact:"Prezzo di riferimento: la capitalizzazione di una societa mineraria di terre rare, circa 9 miliardi di dollari."},
   {id:'hotel',      name:'Catena alberghiera internazionale',         price:70e9,  max:4,   cat:'Business',
    fact:"Prezzo di riferimento: la capitalizzazione di Marriott International, circa 70 miliardi di dollari."},
+  {id:'retailchain', name:'Catena di grande distribuzione nazionale', price:14e9,  max:6,  cat:'Business',
+   fact:"Prezzo di riferimento: la capitalizzazione di una grande catena di distribuzione nazionale, circa 14 miliardi di dollari."},
+  {id:'pharmaco',   name:'Azienda farmaceutica di medie dimensioni',   price:22e9,  max:5,  cat:'Business',
+   fact:"Prezzo di riferimento: la capitalizzazione di un'azienda farmaceutica di medie dimensioni, circa 22 miliardi di dollari."},
+  {id:'energyco',   name:'Compagnia energetica rinnovabile',           price:35e9,  max:5,  cat:'Business',
+   fact:"Prezzo di riferimento: la capitalizzazione di una grande compagnia energetica rinnovabile, circa 35 miliardi di dollari."},
   {id:'bank',       name:"Banca d'affari di Wall Street",             price:190e9, max:2,   cat:'Business',
    fact:"Prezzo di riferimento: la capitalizzazione di Goldman Sachs, circa 190 miliardi di dollari."},
+  {id:'telecomco',  name:'Operatore di telecomunicazioni nazionale',   price:48e9,  max:4,  cat:'Business',
+   fact:"Prezzo di riferimento: la capitalizzazione di un grande operatore di telecomunicazioni nazionale, circa 48 miliardi di dollari."},
+  {id:'autoco',     name:'Casa automobilistica storica',               price:65e9,  max:3,  cat:'Business',
+   fact:"Prezzo di riferimento: la capitalizzazione di una storica casa automobilistica, circa 65 miliardi di dollari."},
+  {id:'socialmediaco', name:'Piattaforma social di seconda fascia',    price:85e9,  max:3,  cat:'Business',
+   fact:"Prezzo di riferimento: la capitalizzazione di una piattaforma social di seconda fascia, circa 85 miliardi di dollari."},
   {id:'company',    name:'Azienda tecnologica quotata in borsa',       price:300e9, max:1,   cat:'Business',
    fact:"Prezzo di riferimento: la capitalizzazione di Netflix, circa 300 miliardi di dollari."},
+  {id:'chipco',     name:'Azienda di semiconduttori all\'avanguardia', price:120e9, max:2,  cat:'Business',
+   fact:"Prezzo di riferimento: la capitalizzazione di una grande azienda di semiconduttori, circa 120 miliardi di dollari."},
+  {id:'spaceco',    name:'Azienda aerospaziale privata',               price:150e9, max:2,  cat:'Business',
+   fact:"Prezzo di riferimento: la valutazione di una grande azienda aerospaziale privata, circa 150 miliardi di dollari."},
+  {id:'luxuryconglomerate', name:'Conglomerato del lusso con decine di maison', price:220e9, max:1, cat:'Business',
+   fact:"Prezzo di riferimento: la capitalizzazione di un grande conglomerato del lusso, circa 220 miliardi di dollari."},
+
+  // --- BENEFICENZA ---
   {id:'foundation', name:'Fondazione benefica globale',               price:600e6, max:50,  cat:'Beneficenza'},
-  {id:'cure',       name:'Finanziamento per la cura di una malattia rara', price:2e9, max:30, cat:'Beneficenza'},
+  {id:'schoolbuilding', name:'Costruzione di scuole in paesi in via di sviluppo', price:80e6, max:100, cat:'Beneficenza'},
+  {id:'cleanwater', name:"Programma di accesso all'acqua potabile per milioni di persone", price:180e6, max:80, cat:'Beneficenza'},
+  {id:'cure',       name:'Finanziamento per la cura di una malattia rara', price:2e9, max:30, cat:'Beneficenza',
+   fact:"Prezzo di riferimento: il costo stimato di sviluppo di una terapia per una malattia rara, circa 2 miliardi di dollari."},
+  {id:'vaccineproject', name:'Campagna vaccinale su scala globale',    price:1.4e9, max:20, cat:'Beneficenza',
+   fact:"Prezzo di riferimento: il costo di una grande campagna vaccinale globale, circa 1,4 miliardi di dollari."},
+  {id:'reforestation', name:'Progetto di riforestazione su scala continentale', price:420e6, max:60, cat:'Beneficenza'},
+  {id:'hungerfund', name:'Fondo globale contro la fame',               price:950e6, max:40, cat:'Beneficenza'},
+  {id:'disasterrelief', name:'Fondo di emergenza per catastrofi naturali', price:300e6, max:70, cat:'Beneficenza'},
+  {id:'universityendowment', name:'Dotazione per una grande universita', price:2.6e9, max:15, cat:'Beneficenza',
+   fact:"Prezzo di riferimento: le piu grandi dotazioni universitarie del mondo superano i 2 miliardi di dollari."},
+  {id:'hospitalbuild', name:'Costruzione di una rete di ospedali',     price:1.8e9, max:20, cat:'Beneficenza',
+   fact:"Prezzo di riferimento: il costo di costruzione di una rete di ospedali moderni, circa 1,8 miliardi di dollari."},
+  {id:'refugeeaid', name:'Programma di assistenza ai rifugiati su scala globale', price:650e6, max:50, cat:'Beneficenza'},
+  {id:'oceancleanup', name:'Progetto di pulizia degli oceani dalla plastica', price:520e6, max:60, cat:'Beneficenza'},
+  {id:'microfinance', name:'Fondo di microcredito per piccoli imprenditori nel mondo', price:340e6, max:70, cat:'Beneficenza'},
+  {id:'artpreservation', name:'Fondo per la conservazione del patrimonio artistico mondiale', price:780e6, max:40, cat:'Beneficenza'},
+  {id:'mentalhealthfund', name:'Programma globale per la salute mentale', price:410e6, max:60, cat:'Beneficenza'},
+  {id:'climatefund', name:'Fondo per la lotta al cambiamento climatico', price:4.2e9, max:15, cat:'Beneficenza',
+   fact:"Prezzo di riferimento: i maggiori fondi filantropici per il clima superano i 4 miliardi di dollari."},
+  {id:'literacyprogram', name:'Programma di alfabetizzazione globale', price:260e6, max:80, cat:'Beneficenza'},
+  {id:'wildlifeconservation', name:'Fondo per la conservazione delle specie a rischio', price:390e6, max:60, cat:'Beneficenza'},
+  {id:'cancerresearch', name:'Centro di ricerca globale contro il cancro', price:3.1e9, max:15, cat:'Beneficenza',
+   fact:"Prezzo di riferimento: i maggiori centri di ricerca oncologica privati costano oltre 3 miliardi di dollari."},
+  {id:'povertyfund', name:"Fondo globale per l'eradicazione della poverta estrema", price:8.5e9, max:10, cat:'Beneficenza',
+   fact:"Prezzo di riferimento: le piu grandi donazioni filantropiche della storia superano gli 8 miliardi di dollari."},
+
+  // --- STRAVAGANZE ---
   {id:'fountain',   name:'Fontana di Dom Perignon per un anno',       price:8e6,   max:60,  cat:'Stravaganze'},
   {id:'pizza',      name:"Milione di pizze Domino's in tutto il mondo", price:20e6, max:40, cat:'Stravaganze'},
-  {id:'faceisland', name:'Isola artificiale a forma del tuo volto',   price:3e9,   max:1,   cat:'Stravaganze'},
+  {id:'goldtoilet', name:'Toilette placcata in oro massiccio in ogni stanza', price:4.5e6, max:90, cat:'Stravaganze'},
+  {id:'cheesewheel', name:'Fornitura a vita di formaggio stagionato in grotta dedicata', price:2.8e6, max:100, cat:'Stravaganze'},
+  {id:'megafireworks', name:'Spettacolo pirotecnico visibile da tre continenti', price:14e6, max:50, cat:'Stravaganze'},
+  {id:'clonedpet',  name:'Clonazione del tuo animale domestico in dieci esemplari', price:1.2e6, max:150, cat:'Stravaganze'},
+  {id:'icebergtransport', name:'Trasporto di un iceberg per rinfrescare la piscina', price:9e6, max:60, cat:'Stravaganze'},
+  {id:'giantrubberduck', name:'Papera di gomma gigante in tour mondiale', price:6e6, max:70, cat:'Stravaganze'},
+  {id:'personalanthem', name:"Inno personalizzato composto da un'orchestra", price:3.4e6, max:120, cat:'Stravaganze'},
+  {id:'waxfigureworldwide', name:'Statua di cera di te stesso in ogni Madame Tussauds', price:11e6, max:60, cat:'Stravaganze'},
+  {id:'skywritingyear', name:'Scritte aeree personalizzate su ogni capitale per un anno', price:7e6, max:70, cat:'Stravaganze'},
+  {id:'privateemoji', name:'Emoji personalizzata approvata dal consorzio Unicode', price:18e6, max:40, cat:'Stravaganze'},
+  {id:'volcanoresort', name:'Isola vulcanica riconvertita in resort attivo', price:640e6, max:25, cat:'Stravaganze'},
+  {id:'dinosaurfossil', name:"Scheletro completo di T-Rex all'asta", price:32e6, max:30, cat:'Stravaganze'},
+  {id:'moonrockcollection', name:'Collezione certificata di rocce lunari', price:46e6, max:25, cat:'Stravaganze'},
+  {id:'giantmaze',  name:'Labirinto gigante permanente nel tuo giardino', price:5.6e6, max:80, cat:'Stravaganze'},
+  {id:'edibleartbanquet', name:'Banchetto scolpito in oro commestibile per mille invitati', price:2.1e6, max:120, cat:'Stravaganze'},
+  {id:'faceisland', name:'Isola artificiale a forma del tuo volto',   price:3e9,   max:1,   cat:'Stravaganze',
+   fact:"Prezzo di riferimento: il costo di bonifica e costruzione di un'isola artificiale su misura, circa 3 miliardi di dollari."},
+  {id:'planetnaming', name:'Diritti di denominazione di un pianeta nano appena scoperto', price:1.6e9, max:10, cat:'Stravaganze',
+   fact:"I diritti di denominazione ufficiali di corpi celesti non sono in realta in vendita: qui e pura finzione ludica."},
+  {id:'timecapsule', name:'Capsula del tempo di lusso sepolta per mille anni', price:980e6, max:30, cat:'Stravaganze'},
 ];
 
 const CATS = ['Tutti','Esclusivo','Immobili','Veicoli','Lusso','Esperienze','Business','Beneficenza','Stravaganze'];
@@ -548,7 +704,68 @@ const GENERIC_QUIZ = [
   {q:"Che cosa misura il PIL di un paese?", opts:["Il valore di beni e servizi prodotti in un anno","Il numero di miliardari residenti","Il patrimonio del capo di stato"], correct:0},
   {q:"Cosa succede, in genere, al prezzo di un'azione quando una grande acquisizione viene annunciata?", opts:["Puo salire o scendere secondo le condizioni","Resta sempre identico per legge","Raddoppia sempre entro un'ora"], correct:0},
   {q:"Che cos'e una polizza assicurativa su un bene di lusso?", opts:["Una copertura contro danni o furti","Un prestito garantito dallo stesso bene","Una tassa di importazione"], correct:0},
+  {q:"Cosa si intende per \"asset liquido\"?", opts:["Un bene facilmente convertibile in contanti","Una piscina di proprieta","Un conto corrente scoperto"], correct:0},
+  {q:"Che cos'e un dividendo?", opts:["La quota di utili distribuita agli azionisti","Una tassa sulle plusvalenze","Il nome di un indice di borsa"], correct:0},
+  {q:"Cosa significa \"diversificare il rischio\"?", opts:["Distribuire gli investimenti su piu asset diversi","Investire tutto in un solo titolo molto sicuro","Evitare del tutto di investire"], correct:0},
+  {q:"Un trust in ambito patrimoniale serve a...", opts:["Gestire e proteggere beni per conto di qualcuno","Garantire un prestito immobiliare","Pagare meno tasse sul lavoro dipendente"], correct:0},
+  {q:"Che cosa indica il termine \"leva finanziaria\"?", opts:["L'uso di capitale preso in prestito per aumentare un investimento","Un tipo di cassaforte per gioielli","Un indice di borsa europeo"], correct:0},
+  {q:"Cosa succede tipicamente durante un'asta all'inglese?", opts:["Il prezzo sale finche resta un solo offerente","Il prezzo scende finche qualcuno compra","Il prezzo resta fisso per tutta l'asta"], correct:0},
+  {q:"Un paradiso fiscale e, in parole povere...", opts:["Un paese con tasse molto basse usato per ottimizzare il fisco","Un'isola privata esentasse per legge internazionale","Un fondo pensione pubblico"], correct:0},
+  {q:"Cosa indica una valutazione \"unicorno\" per una startup?", opts:["Un valore di mercato superiore a un miliardo di dollari","Un'azienda che vende animali rari","Una societa quotata da oltre cento anni"], correct:0},
+  {q:"Il termine \"capital gain\" indica...", opts:["Il guadagno ottenuto dalla vendita di un bene o investimento","Lo stipendio di un amministratore delegato","Una tassa sulle donazioni"], correct:0},
+  {q:"Cosa fa, in sintesi, un family office?", opts:["Gestisce il patrimonio e gli investimenti di una famiglia facoltosa","Organizza eventi di famiglia e matrimoni","E un ufficio statale per le dichiarazioni dei redditi"], correct:0},
+  {q:"Un'obbligazione (bond) rappresenta...", opts:["Un prestito che l'investitore concede a un emittente","Una quota di proprieta di un'azienda","Un contratto assicurativo sulla vita"], correct:0},
+  {q:"Cosa significa \"quotare in borsa\" un'azienda?", opts:["Renderne le azioni acquistabili pubblicamente sul mercato","Stimarne il valore per un'assicurazione","Registrarla in un catalogo di lusso"], correct:0},
+  {q:"Il termine \"buyback\" in finanza indica...", opts:["Il riacquisto di proprie azioni da parte di un'azienda","L'acquisto di un bene di seconda mano","Un rimborso fiscale automatico"], correct:0},
+  {q:"Cosa indica tipicamente un rating di credito molto alto (es. AAA)?", opts:["Un basso rischio di insolvenza per chi presta denaro","Un patrimonio personale molto elevato","Un tasso di interesse obbligatoriamente nullo"], correct:0},
 ];
+
+const CATEGORY_QUIZ = {
+  Immobili: [
+    {q:"Cosa indica il termine \"metratura calpestabile\"?", opts:["La superficie interna realmente utilizzabile di un immobile","Il numero di stanze di una casa","Il valore catastale di un terreno"], correct:0},
+    {q:"Cosa si intende per \"plusvalenza immobiliare\"?", opts:["Il guadagno ottenuto rivendendo un immobile a un prezzo piu alto","Una tassa fissa sulla prima casa","Lo sconto applicato su una proprieta all'asta"], correct:0},
+    {q:"Cosa indica il termine \"location\" nel mercato immobiliare di lusso?", opts:["La posizione geografica e il prestigio della zona","La durata minima di un contratto d'affitto","Il materiale usato per le fondamenta"], correct:0},
+    {q:"Un immobile \"fuori mercato\" (off-market) significa che...", opts:["Viene venduto privatamente senza pubblicita","Non puo essere venduto per legge","E stato confiscato dallo stato"], correct:0},
+    {q:"Perche le proprieta vista mare costano di solito di piu?", opts:["Per la scarsita del terreno e la domanda elevata","Per una tassa obbligatoria sulle coste","Perche costano meno da costruire"], correct:0},
+    {q:"Cosa indica il termine \"REIT\" in ambito immobiliare?", opts:["Un fondo che investe in immobili quotato in borsa","Un tipo di mutuo a tasso variabile","Un ente statale di censimento degli edifici"], correct:0},
+  ],
+  Veicoli: [
+    {q:"Cosa indica il termine \"flotta\" riferito a mezzi di trasporto?", opts:["Un insieme di veicoli gestiti dallo stesso proprietario","Un singolo mezzo molto grande","Un tipo di carburante speciale"], correct:0},
+    {q:"Perche le auto o gli yacht \"in edizione limitata\" valgono di piu?", opts:["Per la scarsita e l'esclusivita della produzione","Perche consumano meno carburante","Perche sono piu lenti dei modelli standard"], correct:0},
+    {q:"Cosa si intende per \"deprezzamento\" di un veicolo?", opts:["La perdita di valore nel tempo dopo l'acquisto","Un aumento di valore garantito per legge","Il costo dell'assicurazione annuale"], correct:0},
+    {q:"Un jet privato viene tipicamente gestito tramite...", opts:["Una societa di gestione aeromobili dedicata","Un normale noleggio auto","Un abbonamento aereo di linea"], correct:0},
+    {q:"Cosa indica il termine \"stazza lorda\" per una nave o uno yacht?", opts:["Il volume interno totale dell'imbarcazione","La velocita massima raggiungibile","Il numero di membri dell'equipaggio"], correct:0},
+    {q:"Perche mantenere una grande flotta privata e costoso anche dopo l'acquisto?", opts:["Per equipaggio, manutenzione, carburante e ormeggi o hangar","Perche si paga una tassa fissa una tantum","Perche il valore aumenta automaticamente ogni anno"], correct:0},
+  ],
+  Business: [
+    {q:"Cosa indica una \"fusione\" (merger) tra due aziende?", opts:["L'unione di due societa in una sola entita","La chiusura definitiva di un'azienda","Un prestito tra due aziende concorrenti"], correct:0},
+    {q:"Cosa significa \"acquisizione ostile\" (hostile takeover)?", opts:["Rilevare un'azienda contro il parere del suo consiglio","Comprare un'azienda gia fallita","Un'acquisizione approvata all'unanimita"], correct:0},
+    {q:"Cosa indica il termine \"due diligence\" prima di un acquisto aziendale?", opts:["Un'analisi approfondita dei conti e dei rischi dell'azienda","La firma finale del contratto di vendita","Una tassa pagata al venditore"], correct:0},
+    {q:"Un CEO e tipicamente responsabile di...", opts:["La gestione strategica complessiva dell'azienda","Solo della contabilita quotidiana","Esclusivamente delle risorse umane"], correct:0},
+    {q:"Cosa indica il termine \"quota di mercato\" (market share)?", opts:["La percentuale di vendite di un'azienda rispetto al settore","Il numero di dipendenti di un'azienda","Il valore in borsa di una sola azione"], correct:0},
+    {q:"Perche un'azienda potrebbe fare un \"delisting\" dalla borsa?", opts:["Per tornare privata, spesso dopo un'acquisizione","Perche obbligata ogni dieci anni per legge","Per aumentare automaticamente il prezzo delle azioni"], correct:0},
+    {q:"Cosa indica il termine \"sinergie\" in una fusione aziendale?", opts:["I vantaggi ottenuti combinando risorse e competenze delle due aziende","Un tipo di contratto di lavoro flessibile","Una tassa sulle acquisizioni internazionali"], correct:0},
+    {q:"Un consiglio di amministrazione (board) di un'azienda serve a...", opts:["Supervisionare le decisioni strategiche e nominare i dirigenti","Gestire solo il marketing quotidiano","Sostituire i dipendenti in sciopero"], correct:0},
+    {q:"Cosa indica tipicamente un bilancio in \"utile\" per un'azienda?", opts:["I ricavi superano i costi in un periodo","L'azienda ha chiuso in perdita","Il capitale sociale e stato azzerato"], correct:0},
+    {q:"Perche le grandi acquisizioni richiedono spesso l'ok delle autorita antitrust?", opts:["Per evitare posizioni di monopolio dannose per il mercato","Per aumentare automaticamente le tasse dell'azienda","Perche lo richiede sempre il venditore"], correct:0},
+  ],
+  Beneficenza: [
+    {q:"Cosa indica il termine \"endowment\" in ambito filantropico?", opts:["Un fondo patrimoniale i cui rendimenti finanziano un ente nel tempo","Una donazione una tantum senza vincoli","Una tassa sulle donazioni di beneficenza"], correct:0},
+    {q:"Perche molte grandi fondazioni investono parte del capitale invece di spenderlo subito?", opts:["Per generare rendimenti e sostenere i progetti nel lungo periodo","Perche e vietato spendere le donazioni","Per pagare meno tasse sul reddito personale"], correct:0},
+    {q:"Cosa significa \"filantropia strategica\"?", opts:["Donare in modo mirato per massimizzare l'impatto sociale","Donare solo a chi dona di piu in cambio","Donare esclusivamente in anonimato per legge"], correct:0},
+    {q:"Un ente no profit si differenzia da un'azienda normale soprattutto perche...", opts:["Non distribuisce utili ai soci ma li reinveste nella missione","Non puo avere dipendenti stipendiati","E sempre di proprieta dello stato"], correct:0},
+    {q:"Cosa indica il termine \"impact investing\"?", opts:["Investire cercando un ritorno sia finanziario sia sociale o ambientale","Investire solo in oro e materie prime","Un prestito a tasso zero tra aziende"], correct:0},
+    {q:"Perche le grandi donazioni vengono spesso fatte tramite una fondazione dedicata?", opts:["Per gestire i fondi in modo strutturato e trasparente nel tempo","Perche e l'unico modo legale di donare denaro","Perche aumenta automaticamente l'importo donato"], correct:0},
+  ],
+  Stravaganze: [
+    {q:"Qual e di solito il vero scopo di uno sfizio da miliardi come questo?", opts:["Far parlare di se e mostrare quanto si puo spendere","Risolvere un problema pratico quotidiano","Ottenere uno sconto fiscale garantito"], correct:0},
+    {q:"Perche le stranezze super costose restano rare anche tra i miliardari?", opts:["Perche pochi hanno sia i soldi sia la voglia di spenderli cosi","Perche sono illegali in quasi tutti i paesi","Perche costano meno di un'auto qualsiasi"], correct:0},
+    {q:"Cosa succede di solito al valore di un oggetto stravagante dopo l'acquisto?", opts:["Tende a non avere un vero mercato di rivendita","Raddoppia sempre entro un anno","Diventa automaticamente un bene rifugio"], correct:0},
+    {q:"Un acquisto del genere finisce tipicamente per essere ricordato come...", opts:["Un aneddoto curioso piu che un investimento serio","Il miglior affare finanziario dell'anno","Una necessita di base per la sopravvivenza"], correct:0},
+    {q:"Perche la stampa ama raccontare questo tipo di spese eccentriche?", opts:["Fanno notizia e intrattengono piu di un bilancio aziendale","Sono obbligatorie da riportare per legge","Riducono sempre il valore delle azioni coinvolte"], correct:0},
+    {q:"Chi paga davvero, alla fine, per una stravaganza come questa?", opts:["Solo chi la compra, di tasca propria","Sempre lo stato, tramite sgravi fiscali","Sempre gli azionisti di un'azienda quotata"], correct:0},
+  ],
+};
 
 const ITEM_QUIZ = {
   hotel: [
@@ -570,6 +787,12 @@ const ITEM_QUIZ = {
     {q:"Netflix e principalmente un'azienda di che settore?", opts:["Streaming e intrattenimento","Estrazione mineraria","Settore alimentare"], correct:0},
     {q:"In che decennio e nata Netflix?", opts:["Anni novanta","Anni duemiladieci","Anni duemilaventi"], correct:0},
     {q:"Le aziende quotate in borsa pubblicano i risultati finanziari...", opts:["Ogni trimestre","Una volta ogni dieci anni","Mai"], correct:0},
+  ],
+  signature: [
+    {q:"Cosa definisce di solito un \"pezzo unico\" nel collezionismo di lusso?", opts:["L'esistenza di un solo esemplare o di una tiratura estremamente limitata","Il fatto che costi meno della media di mercato","Che sia stato comprato su un qualsiasi sito di aste online"], correct:0},
+    {q:"Perche i super ricchi pagano spesso un premio enorme per l'unicita di un oggetto?", opts:["Per lo status e la scarsita, non solo per l'utilita pratica","Perche costa meno produrlo rispetto a un modello di serie","Perche la legge impone un prezzo minimo ai pezzi unici"], correct:0},
+    {q:"Un oggetto personalizzato e firmato da un brand di lusso vale tipicamente...", opts:["Di piu di un modello di serie standard","Meno, perche e meno replicabile in futuro","Esattamente come un modello qualsiasi dello stesso brand"], correct:0},
+    {q:"Cosa rende un pezzo da collezione davvero \"esclusivo\" agli occhi di chi lo compra?", opts:["La combinazione di rarita, storia e desiderabilita sociale","Il solo fatto di essere molto pesante o ingombrante","Il prezzo piu basso sul mercato"], correct:0},
   ],
 };
 
@@ -884,7 +1107,7 @@ function cardMarkup(item){
     + (item.fact ? '<div class="fact">'+item.fact+'</div>' : '')
     + '<div class="pr">'+fmt(effectivePrice(item))+'</div>'
     + '<div class="stock">'+(state.stock[item.id]||0)+'/'+item.max+' disponibili</div>'
-    + '<button class="buy-btn" '+(qty<=0?'disabled':'')+'>'+(qty<=0?'Esaurito':('Compra'+(qty>1?(' x'+qty):'')))+'</button>'
+    + '<button class="buy-btn" '+(qty<=0?'disabled':'')+'>'+(soldOut?'Esaurito':(qty<=0?'Troppo povero':('Compra'+(qty>1?(' x'+qty):''))))+'</button>'
     + '</div>';
 }
 
@@ -910,9 +1133,10 @@ function refreshVisibleCards(){
     card.querySelector('.pr').textContent = fmt(effectivePrice(item));
     card.querySelector('.stock').textContent = (state.stock[item.id]||0)+'/'+item.max+' disponibili';
     const btn = card.querySelector('.buy-btn');
+    const soldOut = (state.stock[item.id]||0) <= 0;
     btn.disabled = qty<=0;
-    btn.textContent = qty<=0 ? 'Esaurito' : ('Compra'+(qty>1?(' x'+qty):''));
-    card.classList.toggle('soldout', (state.stock[item.id]||0)<=0);
+    btn.textContent = soldOut ? 'Esaurito' : (qty<=0 ? 'Troppo povero' : ('Compra'+(qty>1?(' x'+qty):'')));
+    card.classList.toggle('soldout', soldOut);
     const owned = state.cart[item.id];
     let badge = card.querySelector('.owned');
     if(owned && owned.qty>0){
@@ -940,9 +1164,11 @@ function shuffleSample(arr, n){
   for(let i=copy.length-1; i>0; i--){ const j = Math.floor(Math.random()*(i+1)); const t=copy[i]; copy[i]=copy[j]; copy[j]=t; }
   return copy.slice(0, Math.min(n, copy.length));
 }
-function getQuizQuestions(id){
-  const bank = ITEM_QUIZ[id];
+function getQuizQuestions(item){
+  const bank = ITEM_QUIZ[item.id];
   if(bank && bank.length>=3) return shuffleSample(bank, 3);
+  const catBank = CATEGORY_QUIZ[item.cat];
+  if(catBank && catBank.length>=3) return shuffleSample(catBank, 3);
   return shuffleSample(GENERIC_QUIZ, 3);
 }
 
@@ -983,16 +1209,38 @@ function executePurchase(item, qty, unit){
   if(state.remaining <= 0){ state.remaining = 0; endLevel(true); }
 }
 
+const GATE_TAUNTS = [
+  (n,t)=>'Vuoi comprare <b>'+n+'</b> per '+t+'? Prima dimostrami che sai il fatto tuo: rispondi bene ad almeno due domande su tre.',
+  (n,t)=>'Fermo li. <b>'+n+'</b> per '+t+' non si compra a cuor leggero: due risposte giuste su tre, o niente.',
+  (n,t)=>'<b>'+n+'</b>, '+t+'. Prima un piccolo esame di cultura: almeno due su tre, altrimenti resti con le mani in tasca.',
+  (n,t)=>'Hai i soldi, certo. Ma hai anche il cervello per spenderli? Dimostralo: due risposte corrette su tre per portarti a casa <b>'+n+'</b> da '+t+'.',
+  (n,t)=>'Prima di firmare l\'assegno da '+t+' per <b>'+n+'</b>, una domandina o tre. Almeno due giuste, mi raccomando.',
+  (n,t)=>'Con '+t+' si compra parecchio, incluso <b>'+n+'</b>. Ma non il diritto di saltare il quiz: due risposte su tre, forza.',
+  (n,t)=>'Calma i bollenti spiriti. <b>'+n+'</b> costa '+t+' e qui dentro non si spende senza un minimo di sostanza: due su tre o puoi solo guardare.',
+  (n,t)=>'Ambizioso, eh? <b>'+n+'</b> per '+t+' richiede una licenza di buon senso: rispondi bene ad almeno due domande su tre.',
+  (n,t)=>'Un attimo. <b>'+n+'</b> a '+t+' si merita, prima di tutto, tre domande di verifica: almeno due giuste per procedere.',
+  (n,t)=>'Il portafoglio dice si, il buon senso chiede una prova: <b>'+n+'</b> per '+t+' richiede almeno due risposte corrette su tre.',
+];
+const GATE_FAIL_MSGS = [
+  (c)=>'Risposte insufficienti ('+c+' su 3). Altre domande, stessa pazienza: riprovaci.',
+  (c)=>'Solo '+c+' su 3. Il portafoglio e pronto, il cervello un po meno: si riprova.',
+  (c)=>c+' su 3 non bastano. Nuove domande, stessa severita.',
+  (c)=>'Bocciato con '+c+' su 3. Altro giro, altre domande.',
+  (c)=>'Quasi ('+c+' su 3, non abbastanza). Ritenta, magari con piu attenzione.',
+  (c)=>c+' su 3 e un passaggio a vuoto. Si cambia domanda, non si cambia regola: almeno due giuste.',
+];
+
 function openQuiz(item, qty, unit){
-  state.pendingPurchase = {id:item.id, qty, unit};
-  renderQuiz(item, getQuizQuestions(item.id), null);
+  state.pendingPurchase = {id:item.id, qty, unit, taunt: pick(GATE_TAUNTS)};
+  renderQuiz(item, getQuizQuestions(item), null);
   $('quiz-overlay').classList.add('show');
 }
 
 function renderQuiz(item, questions, message){
   const p = state.pendingPurchase;
   const box = $('quiz-box');
-  let html = '<div class="quiz-intro">Ma sei impazzito? Vuoi comprare <b>'+item.name+'</b> per '+fmt(p.unit)+(p.qty>1?(' a unita, per un totale di '+fmt(p.unit*p.qty)):'')+'? Allora dimostrami che ne capisci qualcosa: rispondi bene ad almeno due domande su tre.</div>';
+  const totalStr = fmt(p.unit)+(p.qty>1?(' cadauno, per un totale di '+fmt(p.unit*p.qty)):'');
+  let html = '<div class="quiz-intro">'+p.taunt(item.name, totalStr)+'</div>';
   if(message) html += '<div class="quiz-message">'+message+'</div>';
   questions.forEach((qq,qi)=>{
     html += '<div class="quiz-q"><div class="quiz-qtext">'+(qi+1)+'. '+qq.q+'</div>';
@@ -1019,7 +1267,7 @@ function submitQuiz(item, questions){
     closeQuiz();
     executePurchase(item, p.qty, p.unit);
   } else {
-    renderQuiz(item, getQuizQuestions(item.id), 'Risposte insufficienti ('+correct+' su 3 corrette). Altre domande, stessa pazienza: riprovaci.');
+    renderQuiz(item, getQuizQuestions(item), pick(GATE_FAIL_MSGS)(correct));
   }
 }
 
