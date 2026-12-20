@@ -122,10 +122,12 @@
   }
   @keyframes pulseBoss{0%,100%{transform:scale(1)} 50%{transform:scale(1.05)}}
 
-  #screen-game{padding:14px clamp(12px,3vw,28px); gap:10px;}
-  .game-head{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
-  .game-head .who .name{font-weight:800; font-size:1.05rem;}
+  #screen-game{padding:80px clamp(12px,3vw,28px) 14px; gap:10px;}
+  .game-head{display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:6px 14px;}
+  .game-head .who{grid-column:2; min-width:0;}
+  .game-head .who .name{font-weight:800; font-size:1.05rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .game-head .who .lvl{color:var(--text-dim); font-size:.75rem; font-weight:700;}
+  .game-head #btn-giveup{grid-column:1/-1; justify-self:start; margin-top:0;}
   .timer{
     margin-left:auto; font-family:var(--font-display); font-weight:700; font-size:1.6rem;
     background:var(--card); border:1px solid var(--line); border-radius:14px; padding:6px 16px;
@@ -169,6 +171,10 @@
   .qty-btn.active{background:var(--purple); color:#fff; border-color:var(--purple);}
 
   .cats{display:flex; gap:8px; overflow-x:auto; padding-bottom:2px;}
+  .cat-select{
+    display:none; width:100%; background:var(--card); border:1px solid var(--line); color:var(--text);
+    padding:10px 14px; border-radius:12px; font-weight:700; font-size:.9rem; font-family:var(--font-body);
+  }
   .locked-cats-hint{font-size:.72rem; color:var(--text-dim); margin:4px 0 2px;}
   .locked-cats-hint:empty{display:none;}
   .cat-btn{
@@ -204,6 +210,14 @@
     padding:10px 12px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;
   }
   .feed h3{margin:0 0 2px; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--text-dim);}
+  .feed-toggle{
+    display:none; align-items:center; width:100%; gap:8px; background:none; border:none; padding:2px;
+    font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--text-dim); font-weight:700;
+    font-family:var(--font-body); cursor:pointer;
+  }
+  .feed-toggle .feed-count{background:var(--card-hi); border-radius:999px; padding:1px 8px; font-size:.72rem;}
+  .feed-toggle .feed-caret{margin-left:auto; transition:transform .2s ease;}
+  .feed.collapsed .feed-caret{transform:rotate(-90deg);}
   .feed-item{background:var(--bg-soft); border-radius:8px; padding:6px 9px; animation:slideIn .25s ease;}
   @keyframes slideIn{from{opacity:0; transform:translateX(10px)} to{opacity:1; transform:translateX(0)}}
   .feed-item .fn{display:flex; justify-content:space-between; gap:8px; font-size:.8rem; font-weight:700;}
@@ -303,9 +317,19 @@
     80%{transform:scale(1.05) rotate(1deg)}
   }
   @media (max-width:640px){
+    #screen-game{padding:60px 12px 10px;}
+    .game-head{gap:4px 10px;}
+    .game-head #btn-giveup{font-size:.72rem; padding:5px 10px;}
     .game-body{flex-direction:column;}
-    .feed{max-width:none; max-height:120px;}
     .grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));}
+    .cats{display:none;}
+    .cat-select{display:block;}
+    .feed-title-desktop{display:none;}
+    .feed-toggle{display:flex;}
+    .feed{max-width:none; max-height:none; padding:6px 12px; flex:0 0 auto;}
+    .feed #g-feed{max-height:40vh; overflow-y:auto;}
+    .feed.collapsed #g-feed{display:none;}
+    .feed.collapsed{padding-bottom:6px;}
   }
 </style>
 </head>
@@ -380,11 +404,15 @@
       <button class="qty-btn" data-q="max">Il massimo possibile</button>
     </div>
     <div class="cats" id="g-cats"></div>
+    <select class="cat-select" id="g-cat-select" aria-label="Scegli categoria"></select>
     <div class="locked-cats-hint" id="g-locked-hint"></div>
     <div class="game-body">
       <div class="shop"><div class="grid" id="g-grid"></div></div>
-      <div class="feed">
-        <h3>Acquisti recenti</h3>
+      <div class="feed" id="g-feed-wrap">
+        <h3 class="feed-title-desktop">Acquisti recenti</h3>
+        <button class="feed-toggle" id="feed-toggle" type="button" aria-expanded="false">
+          <span>Acquisti recenti</span><span class="feed-count" id="feed-count">0</span><span class="feed-caret">&#9662;</span>
+        </button>
         <div id="g-feed"><div class="feed-empty">Ancora nessun acquisto. Inizia a spendere.</div></div>
       </div>
     </div>
@@ -1108,6 +1136,14 @@ function buildCatTabs(){
     btn.onclick = ()=>{ state.activeCat = c; buildCatTabs(); renderGrid(); };
     el.appendChild(btn);
   });
+  const sel = $('g-cat-select');
+  sel.innerHTML = '';
+  visibleCats.forEach(c=>{
+    const opt = document.createElement('option');
+    opt.value = c; opt.textContent = c;
+    if(c===state.activeCat) opt.selected = true;
+    sel.appendChild(opt);
+  });
   const lockedCats = CATS.filter(c => c!=='Tutti' && !state.unlockedCats.has(c));
   $('g-locked-hint').textContent = lockedCats.length ? ('Bloccate in questo livello: '+lockedCats.join(', ')) : '';
 }
@@ -1212,6 +1248,9 @@ function startLevel(){
   $('g-name').textContent = b.name;
   $('g-lvl').textContent = 'Livello ' + (state.levelIndex+1) + '/' + BILLIONAIRES.length + (b.boss ? ' (boss)' : '');
   $('g-feed').innerHTML = '<div class="feed-empty">Ancora nessun acquisto. Inizia a spendere.</div>';
+  $('g-feed-wrap').classList.add('collapsed');
+  $('feed-toggle').setAttribute('aria-expanded', 'false');
+  $('feed-count').textContent = '0';
 
   document.querySelectorAll('#qty-selector .qty-btn').forEach(b=>b.classList.toggle('active', b.dataset.q==='1'));
   buildQtyButtons();
@@ -1443,6 +1482,7 @@ function addFeedEntry(item, qty, spent){
   row.innerHTML = '<div class="fn"><span>'+item.name+(qty>1?' x'+qty:'')+'</span><span class="fp">'+fmt(spent)+'</span></div><div class="fq">'+line+'</div>';
   feed.prepend(row);
   while(feed.children.length>40) feed.removeChild(feed.lastChild);
+  $('feed-count').textContent = String(feed.children.length);
 }
 
 function isGated(item){ return effectivePrice(item) >= GATE_THRESHOLD && !state.unlockedItems.has(item.id); }
@@ -1850,6 +1890,12 @@ async function shareResult(){
 $('btn-share').onclick = shareResult;
 
 $('btn-golevel').onclick = startExam;
+$('g-cat-select').onchange = (e)=>{ state.activeCat = e.target.value; buildCatTabs(); renderGrid(); };
+$('feed-toggle').onclick = ()=>{
+  const wrap = $('g-feed-wrap');
+  const expanded = wrap.classList.toggle('collapsed') === false;
+  $('feed-toggle').setAttribute('aria-expanded', String(expanded));
+};
 $('btn-replay').onclick = ()=>{ showScreen('screen-intro'); };
 $('btn-giveup').onclick = ()=>{
   if(!confirm('Sei sicuro di voler abbandonare? Perderai i progressi di questo livello.')) return;
